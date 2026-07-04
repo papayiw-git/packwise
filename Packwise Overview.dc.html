@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+</style>
+</helmet>
+<div style="min-width:1200px;min-height:100vh;padding:20px 56px 64px;font-family:'Noto Sans Thai',Nunito,sans-serif;background:radial-gradient(135% 85% at 50% -8%, #E9F4FC 0%, #DCEAF4 60%, #D3E4F1 100%);">
+
+  <!-- header -->
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:24px">
+    <div style="display:flex;align-items:center;gap:15px">
+      <span style="display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:linear-gradient(150deg,#1B8FDC,#0B67AD);color:#fff;box-shadow:0 16px 30px -14px rgba(9,64,105,.6)">
+        <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M4 6h16a1 1 0 0 1 1 1v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a1 1 0 0 1 1-1zM12 11v7"/></svg>
+      </span>
+      <div>
+        <h1 style="font-family:Nunito;font-weight:900;font-size:30px;letter-spacing:-.6px;color:#12303F;margin:0;line-height:1.4">Packwise · ภาพรวมทุกหน้าจอ</h1>
+        <p style="font-size:14.5px;color:#5A7686;margin:5px 0 0;line-height:1.7">ทั้ง 9 หน้าจอของแอปจัดกระเป๋าจากข้อมูลอากาศตัวอย่าง — ดูพร้อมกันในหน้าเดียว</p>
+      </div>
+    </div>
+    <!-- theme switch -->
+    <div style="display:flex;align-items:center;gap:11px">
+      <span style="font-size:13px;font-weight:700;color:#5A7686">โทนสี</span>
+      <div style="display:flex;background:#fff;border:1px solid #E4EEF5;border-radius:13px;padding:4px;box-shadow:0 8px 20px -14px rgba(9,64,105,.4)">
+        <button onClick="{{ setDefault }}" style="border:0;cursor:pointer;font-family:Nunito;font-weight:800;font-size:13px;padding:9px 18px;border-radius:10px;background:{{ dBg }};color:{{ dFg }};display:flex;align-items:center;gap:7px">
+          <span style="width:12px;height:12px;border-radius:50%;background:linear-gradient(150deg,#1B8FDC,#0B67AD)"></span>ฟ้าท้องฟ้า
+        </button>
+        <button onClick="{{ setSunset }}" style="border:0;cursor:pointer;font-family:Nunito;font-weight:800;font-size:13px;padding:9px 18px;border-radius:10px;background:{{ sBg }};color:{{ sFg }};display:flex;align-items:center;gap:7px">
+          <span style="width:12px;height:12px;border-radius:50%;background:linear-gradient(150deg,#F26A3A,#D14E1E)"></span>ส้มพระอาทิตย์
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- frame grid -->
+  <div style="display:flex;flex-wrap:wrap;gap:52px 42px;justify-content:center">
+    <sc-for list="{{ frames }}" as="f" hint-placeholder-count="9">
+      <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:16px;width:258px">
+        <div style="display:flex;align-items:center;gap:10px;align-self:flex-start;padding-left:4px">
+          <span style="display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:9px;background:#12303F;color:#fff;font-family:Nunito;font-weight:800;font-size:13px">{{ f.n }}</span>
+          <div style="line-height:1.35">
+            <p style="font-family:Nunito;font-weight:800;font-size:15px;color:#12303F;margin:0">{{ f.th }}</p>
+            <p style="font-size:11.5px;color:#7A94A3;margin:1px 0 0;font-family:Nunito;font-weight:700;letter-spacing:.2px">{{ f.en }}</p>
+          </div>
+        </div>
+        <div style="width:258px;height:558px;flex:none;position:relative">
+          <div style="position:absolute;top:0;left:0;width:390px;height:844px;transform:scale(.6615);transform-origin:top left">
+            <dc-import name="Packwise" demo="true" embed="1" view="{{ f.view }}" theme="{{ theme }}" lang="th" style="width:390px;height:844px" hint-size="390px,844px"></dc-import>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <p style="text-align:center;font-size:12.5px;color:#7A94A3;margin:56px 0 0;line-height:1.8">แต่ละเฟรมคือแอปจริงที่ล็อกไว้ที่หน้านั้น กดภายในเฟรมเพื่อลองเล่นได้ · สลับโทนสีด้านบนเพื่อดู Direction A / B</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1400,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { theme: 'default' };
+  renderVals(){
+    const theme = this.state.theme;
+    const raw = [
+      ['onboarding','หน้าแนะนำแอป','Onboarding'],
+      ['login','เข้าสู่ระบบ','Login'],
+      ['register','สมัครสมาชิก','Register'],
+      ['dashboard','หน้าหลัก','Dashboard'],
+      ['create','เพิ่ม / แก้ไขทริป','Create / Edit'],
+      ['list','เช็กลิสต์ (รายละเอียด)','Checklist'],
+      ['settings','ตั้งค่า','Settings'],
+      ['empty','สถานะว่าง','Empty state'],
+      ['error','ข้อผิดพลาด','Error / 404'],
+    ];
+    const frames = raw.map((r,i)=>({ n:String(i+1).padStart(2,'0'), view:r[0], th:r[1], en:r[2] }));
+    return {
+      theme, frames,
+      setDefault:()=>this.setState({theme:'default'}),
+      setSunset:()=>this.setState({theme:'sunset'}),
+      dBg: theme==='default'?'#EAF4FC':'transparent', dFg: theme==='default'?'#0B67AD':'#5A7686',
+      sBg: theme==='sunset'?'#FCEBE1':'transparent', sFg: theme==='sunset'?'#D14E1E':'#8A6857',
+    };
+  }
+}
+</script>
+</body>
+</html>

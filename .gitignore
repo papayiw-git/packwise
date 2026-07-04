@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+dist/
+# marketing assets are kept outside the repo
+social-post*
+*-social.html
+*-social-*.png
+.playwright-mcp/

@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  :root{
+    --sky:#1B8FDC;--sky-deep:#0B67AD;--sky-deeper:#084E86;--sky-soft:#E9F4FC;
+    --sun:#F87A3C;--sun-deep:#E8611F;--sun-soft:#FFEEE3;
+    --gold:#C9A24B;--gold-deep:#A9863A;--gold-soft:#F7EFDC;
+    --ink:#12303F;--muted:#5A7686;--faint:#9BB3C1;--line:#E4EEF5;--bg:#EFF6FB;--card:#FFFFFF;--elev:#FFFFFF;--pagebg:#DCEAF4;
+    --ok:#1F9E68;--ok-soft:#E3F5EC;--danger:#E15555;--radius:22px;
+    --shadow:0 2px 6px rgba(11,80,130,.06),0 22px 48px -24px rgba(9,64,105,.5);--glass:rgba(255,255,255,.7);
+  }
+  [data-theme="sunset"]{
+    --sky:#F26A3A;--sky-deep:#D14E1E;--sky-deeper:#AE3C12;--sky-soft:#FCEBE1;
+    --sun:#0FA3B4;--sun-deep:#0B8494;--sun-soft:#E1F4F6;
+    --gold:#C9A24B;--gold-deep:#A9863A;--gold-soft:#F7EFDC;
+    --ink:#3A2015;--muted:#8A6857;--faint:#C6A695;--line:#F1E0D5;--bg:#FBF3ED;--card:#FFFFFF;--elev:#FFFFFF;--pagebg:#F3E2D6;
+    --ok:#1F9E68;--ok-soft:#E3F5EC;--danger:#E15555;--radius:22px;
+    --shadow:0 2px 6px rgba(150,70,30,.06),0 22px 48px -24px rgba(120,55,20,.45);--glass:rgba(255,255,255,.7);
+  }
+  ::-webkit-scrollbar{width:0;height:0}
+  @keyframes pwUp{from{transform:translateY(12px)}to{transform:none}}
+  @keyframes pwToast{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+  @keyframes pwPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  @keyframes pwBar{from{width:0}}
+  .pw-scr{animation:pwUp .32s ease both}
+  .pw-tap{transition:transform .12s ease, background .15s ease, border-color .15s ease, box-shadow .2s ease}
+  .pw-tap:active{transform:scale(.97)}
+  [data-embed="1"]{min-height:0!important;padding:0!important;background:transparent!important}
+</style>
+</helmet>
+<div style="min-height:100vh;width:100%;display:flex;align-items:center;justify-content:center;padding:28px 16px;font-family:'Noto Sans Thai',Nunito,sans-serif;background:radial-gradient(135% 95% at 50% -12%, var(--sky-soft) 0%, var(--pagebg) 62%);" data-theme="{{ themeAttr }}" data-embed="{{ embedAttr }}">
+  <div style="position:relative;width:390px;max-width:100%;height:844px;background:var(--card);border-radius:42px;box-shadow:0 55px 120px -38px rgba(9,64,105,.55), 0 0 0 11px #0e1e2a, 0 0 0 13px #223a4c;overflow:hidden;display:flex;flex-direction:column;">
+
+    <!-- status bar -->
+    <div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;font-family:Nunito,sans-serif;font-weight:600;font-size:15px;color:var(--ink);z-index:30;background:transparent;position:relative;">
+      <span>{{ clock }}</span>
+      <div style="display:flex;align-items:center;gap:7px;color:var(--ink)">
+        <svg width="18" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="1" y="14" width="3.5" height="8" rx="1"/><rect x="7" y="10" width="3.5" height="12" rx="1"/><rect x="13" y="6" width="3.5" height="16" rx="1"/><rect x="19" y="2" width="3.5" height="20" rx="1"/></svg>
+        <svg width="17" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 8.5a14 14 0 0 1 20 0M5.5 12.5a9 9 0 0 1 13 0M9 16.5a4 4 0 0 1 6 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+        <svg width="26" height="13" viewBox="0 0 28 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="12" rx="3.5" stroke="currentColor" stroke-width="1.6" opacity=".5"/><rect x="3" y="3" width="16" height="8" rx="1.8" fill="currentColor"/><rect x="24.5" y="4.5" width="2" height="5" rx="1" fill="currentColor" opacity=".5"/></svg>
+      </div>
+    </div>
+
+    <!-- scroll area -->
+    <div style="flex:1;overflow-y:auto;position:relative;background:var(--bg);">
+
+      <!-- ============ ONBOARDING ============ -->
+      <sc-if value="{{ isOnb }}" hint-placeholder-val="{{ true }}">
+        <div class="pw-scr" style="min-height:100%;display:flex;flex-direction:column;padding:8px 26px 30px;background:linear-gradient(168deg, var(--sky) 0%, var(--sky-deep) 58%, var(--sky-deeper) 100%);">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0 18px;">
+            <div style="display:flex;align-items:center;gap:9px;color:#fff;font-family:Nunito;font-weight:700;font-size:19px;letter-spacing:-.3px">
+              <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);color:#fff">{{ ic.logo }}</span>Packwise
+            </div>
+            <button onClick="{{ skipOnb }}" class="pw-tap" style="border:0;background:rgba(255,255,255,.16);color:#fff;font-family:Nunito;font-weight:700;font-size:13px;padding:8px 14px;border-radius:20px;cursor:pointer">{{ L.skip }}</button>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:30px">
+            <div style="position:relative;width:226px;height:226px;display:grid;place-items:center">
+              <div style="position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.12)"></div>
+              <div style="position:absolute;inset:34px;border-radius:50%;background:rgba(255,255,255,.16)"></div>
+              <div style="position:relative;width:108px;height:108px;border-radius:28px;background:#fff;display:grid;place-items:center;color:var(--sky-deep);box-shadow:0 22px 44px -16px rgba(0,0,0,.4)">{{ onbIcon }}</div>
+              <span style="position:absolute;top:14px;right:26px;width:38px;height:38px;border-radius:13px;background:var(--gold);display:grid;place-items:center;color:#fff;box-shadow:0 10px 22px -8px rgba(169,134,58,.7)">{{ onbBadge }}</span>
+            </div>
+            <div style="color:#fff;max-width:300px">
+              <h1 style="font-family:Nunito;font-weight:700;font-size:27px;line-height:1.45;margin:0 0 12px;letter-spacing:-.4px">{{ onbTitle }}</h1>
+              <p style="font-size:15px;line-height:1.9;margin:0;color:rgba(255,255,255,.9)">{{ onbBody }}</p>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin:22px 0 26px">
+            <sc-for list="{{ onbDots }}" as="d" hint-placeholder-count="3"><span style="width:{{ d.w }};height:8px;border-radius:8px;background:{{ d.bg }};transition:all .3s"></span></sc-for>
+          </div>
+          <button onClick="{{ nextOnb }}" class="pw-tap" style="border:0;background:#fff;color:var(--sky-deep);font-family:Nunito;font-weight:700;font-size:17px;padding:17px;border-radius:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 16px 30px -14px rgba(0,0,0,.4)">{{ onbCta }} {{ ic.arrow }}</button>
+        </div>
+      </sc-if>
+
+      <!-- ============ LOGIN ============ -->
+      <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+        <div class="pw-scr" style="min-height:100%;display:flex;flex-direction:column;padding:30px 28px 28px">
+          <div style="display:flex;align-items:center;gap:10px;font-family:Nunito;font-weight:700;font-size:21px;color:var(--ink);margin-bottom:34px">
+            <span style="display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--sky);color:#fff">{{ ic.logo }}</span>Packwise
+          </div>
+          <h1 style="font-family:Nunito;font-weight:700;font-size:26px;line-height:1.5;color:var(--ink);margin:0 0 6px">{{ L.loginTitle }}</h1>
+          <p style="font-size:14px;line-height:1.85;color:var(--muted);margin:0 0 26px">{{ L.loginSub }}</p>
+
+          <label style="font-size:13px;font-weight:700;color:var(--ink);display:block;margin-bottom:7px">{{ L.email }}</label>
+          <div style="position:relative;margin-bottom:16px">
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--faint)">{{ ic.mail }}</span>
+            <input value="{{ auth.email }}" onChange="{{ onEmail }}" type="email" placeholder="{{ L.emailPh }}" style="width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:15px 14px 15px 44px;font-family:'Noto Sans Thai',Nunito;font-size:15px;color:var(--ink);outline:none" />
+          </div>
+          <label style="font-size:13px;font-weight:700;color:var(--ink);display:block;margin-bottom:7px">{{ L.password }}</label>
+          <div style="position:relative;margin-bottom:10px">
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--faint)">{{ ic.lock }}</span>
+            <input value="{{ auth.password }}" onChange="{{ onPass }}" type="password" placeholder="{{ L.passwordPh }}" style="width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:15px 14px 15px 44px;font-family:'Noto Sans Thai',Nunito;font-size:15px;color:var(--ink);outline:none" />
+          </div>
+          <sc-if value="{{ authError }}" hint-placeholder-val=""><div style="display:flex;align-items:center;gap:7px;color:var(--danger);font-size:13px;line-height:1.7;margin-bottom:6px">{{ ic.alertSm }}<span>{{ authError }}</span></div></sc-if>
+          <div style="text-align:right;margin:8px 0 22px"><a style="font-size:13px;font-weight:700;color:var(--sky-deep);text-decoration:none;cursor:pointer">{{ L.forgot }}</a></div>
+
+          <button onClick="{{ doLogin }}" class="pw-tap" style="border:0;background:var(--sky);color:#fff;font-family:Nunito;font-weight:600;font-size:16px;padding:16px;border-radius:15px;cursor:pointer;box-shadow:0 14px 24px -12px var(--sky)">{{ L.loginBtn }}</button>
+          <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--faint);font-size:12px"><span style="flex:1;height:1px;background:var(--line)"></span>{{ L.or }}<span style="flex:1;height:1px;background:var(--line)"></span></div>
+          <p style="text-align:center;font-size:14px;color:var(--muted);margin:0;line-height:1.8">{{ L.noAccount }} <a onClick="{{ goRegister }}" style="font-weight:600;color:var(--sky-deep);cursor:pointer">{{ L.registerLink }}</a></p>
+          <div style="flex:1"></div>
+          <button onClick="{{ toggleLang }}" class="pw-tap" style="align-self:center;margin-top:18px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;font-weight:700;padding:8px 16px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:7px">{{ ic.globe }} {{ L.langSwitch }}</button>
+        </div>
+      </sc-if>
+
+      <!-- ============ REGISTER ============ -->
+      <sc-if value="{{ isReg }}" hint-placeholder-val="{{ true }}">
+        <div class="pw-scr" style="min-height:100%;display:flex;flex-direction:column;padding:26px 28px 28px">
+          <button onClick="{{ goLogin }}" class="pw-tap" aria-label="{{ L.back }}" style="width:40px;height:40px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-bottom:18px">{{ ic.chevL }}</button>
+          <h1 style="font-family:Nunito;font-weight:700;font-size:26px;line-height:1.5;color:var(--ink);margin:0 0 6px">{{ L.regTitle }}</h1>
+          <p style="font-size:14px;line-height:1.85;color:var(--muted);margin:0 0 24px">{{ L.regSub }}</p>
+
+          <label style="font-size:13px;font-weight:700;color:var(--ink);display:block;margin-bottom:7px">{{ L.name }}</label>
+          <div style="position:relative;margin-bottom:15px">
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--faint)">{{ ic.user }}</span>
+            <input value="{{ auth.name }}" onChange="{{ onRegName }}" placeholder="{{ L.namePh }}" style="width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:15px 14px 15px 44px;font-family:'Noto Sans Thai',Nunito;font-size:15px;color:var(--ink);outline:none" />
+          </div>
+          <label style="font-size:13px;font-weight:700;color:var(--ink);display:block;margin-bottom:7px">{{ L.email }}</label>
+          <div style="position:relative;margin-bottom:15px">
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--faint)">{{ ic.mail }}</span>
+            <input value="{{ auth.email }}" onChange="{{ onEmail }}" type="email" placeholder="{{ L.emailPh }}" style="width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:15px 14px 15px 44px;font-family:'Noto Sans Thai',Nunito;font-size:15px;color:var(--ink);outline:none" />
+          </div>
+          <label style="font-size:13px;font-weight:700;color:var(--ink);display:block;margin-bottom:7px">{{ L.password }}</label>
+          <div style="position:relative;margin-bottom:8px">
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--faint)">{{ ic.lock }}</span>
+            <input value="{{ auth.password }}" onChange="{{ onPass }}" type="password" placeholder="{{ L.regPassPh }}" style="width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:15px 14px 15px 44px;font-family:'Noto Sans Thai',Nunito;font-size:15px;color:var(--ink);outline:none" />
+          </div>
+          <sc-if value="{{ authError }}" hint-placeholder-val=""><div style="display:flex;align-items:center;gap:7px;color:var(--danger);font-size:13px;line-height:1.7;margin-bottom:6px">{{ ic.alertSm }}<span>{{ authError }}</span></div></sc-if>
+          <p style="font-size:12px;line-height:1.8;color:var(--faint);margin:10px 0 20px">{{ L.regTerms }}</p>
+          <button onClick="{{ doRegister }}" class="pw-tap" style="border:0;background:var(--sun);color:#fff;font-family:Nunito;font-weight:600;font-size:16px;padding:16px;border-radius:15px;cursor:pointer;box-shadow:0 14px 24px -12px var(--sun)">{{ L.regBtn }}</button>
+          <p style="text-align:center;font-size:14px;color:var(--muted);margin:20px 0 0;line-height:1.8">{{ L.haveAccount }} <a onClick="{{ goLogin }}" style="font-weight:600;color:var(--sky-deep);cursor:pointer">{{ L.loginLink }}</a></p>
+        </div>
+      </sc-if>
+
+      <!-- ============ DASHBOARD ============ -->
+      <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+        <div class="pw-scr" style="padding:8px 22px 110px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0 18px">
+            <div>
+              <p style="font-size:13px;color:var(--muted);margin:0 0 3px;line-height:1.6">{{ greeting }}</p>
+              <h1 style="font-family:Nunito;font-weight:700;font-size:24px;line-height:1.45;color:var(--ink);margin:0">{{ userName }}</h1>
+            </div>
+            <button onClick="{{ goSettings }}" class="pw-tap" aria-label="{{ L.settings }}" style="width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer">{{ ic.gear }}</button>
+          </div>
+
+          <!-- next trip hero -->
+          <sc-if value="{{ hasTrips }}" hint-placeholder-val="{{ true }}">
+            <div onClick="{{ openNext }}" class="pw-tap" style="cursor:pointer;border-radius:24px;padding:22px;background:radial-gradient(120% 80% at 85% -10%, rgba(255,255,255,.22), transparent 55%), linear-gradient(150deg,var(--sky) 0%, var(--sky-deep) 60%, var(--sky-deeper) 100%);color:#fff;box-shadow:0 24px 50px -22px rgba(9,64,105,.6);position:relative;overflow:hidden;margin-bottom:14px">
+              <div style="position:absolute;right:18px;top:18px;color:rgba(255,255,255,.9)">{{ nextWeatherIcon }}</div>
+              <span style="display:inline-block;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;background:rgba(255,255,255,.18);color:#fff;padding:5px 10px;border-radius:8px;margin-bottom:14px">{{ L.nextTrip }}</span>
+              <h2 style="font-family:Nunito;font-weight:700;font-size:23px;line-height:1.45;margin:0 0 4px;display:flex;align-items:center;gap:8px">{{ ic.pin }} {{ nextDest }}</h2>
+              <p style="font-size:13.5px;line-height:1.8;margin:0 0 16px;color:rgba(255,255,255,.92)">{{ nextDates }} · {{ nextWeatherTxt }}</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                <div style="flex:1">
+                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px"><span>{{ L.packed }}</span><span>{{ nextProgress }}%</span></div>
+                  <div style="height:8px;border-radius:8px;background:rgba(255,255,255,.28);overflow:hidden"><div style="height:100%;width:{{ nextProgress }}%;background:#fff;border-radius:8px"></div></div>
+                </div>
+                <span style="font-size:12px;font-weight:700;background:#fff;color:var(--sky-deep);padding:9px 13px;border-radius:11px;white-space:nowrap;display:flex;align-items:center;gap:5px">{{ L.openList }} {{ ic.arrowSm }}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px">
+              <h3 style="font-family:Nunito;font-weight:600;font-size:16px;color:var(--ink);margin:0">{{ L.yourTrips }}</h3>
+              <span style="font-size:12px;color:var(--muted);font-weight:700">{{ tripCount }}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:11px">
+              <sc-for list="{{ tripList }}" as="t" hint-placeholder-count="2">
+                <div onClick="{{ t.open }}" class="pw-tap" style="cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:15px;display:flex;align-items:center;gap:13px">
+                  <span style="flex:none;width:48px;height:48px;border-radius:14px;background:var(--sky-soft);color:var(--sky-deep);display:grid;place-items:center">{{ t.icon }}</span>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px">
+                      <h4 style="font-family:Nunito;font-weight:600;font-size:15.5px;color:var(--ink);margin:0;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.dest }}</h4>
+                      <span style="flex:none;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:7px;background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span>
+                    </div>
+                    <p style="font-size:12.5px;color:var(--muted);margin:0;line-height:1.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.meta }}</p>
+                    <div style="height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px"><div style="height:100%;width:{{ t.progress }}%;background:var(--ok);border-radius:5px"></div></div>
+                  </div>
+                  <span style="flex:none;color:var(--faint)">{{ ic.chevR }}</span>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin:24px 2px 12px">
+              <h3 style="font-family:Nunito;font-weight:600;font-size:16px;color:var(--ink);margin:0">{{ L.templates }}</h3>
+            </div>
+            <div style="display:flex;gap:11px;overflow-x:auto;padding-bottom:4px;margin:0 -22px;padding-left:22px;padding-right:22px">
+              <sc-for list="{{ tplList }}" as="tpl" hint-placeholder-count="2">
+                <div onClick="{{ tpl.use }}" class="pw-tap" style="cursor:pointer;flex:none;width:158px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px">
+                  <span style="display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--sun-soft);color:var(--sun);margin-bottom:11px">{{ ic.pkg }}</span>
+                  <h4 style="font-family:Nunito;font-weight:600;font-size:14px;color:var(--ink);margin:0 0 4px;line-height:1.5">{{ tpl.name }}</h4>
+                  <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.7">{{ tpl.meta }}</p>
+                  <span style="font-size:12px;font-weight:600;color:var(--sky-deep);display:flex;align-items:center;gap:4px">{{ L.useTpl }} {{ ic.arrowSm }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <!-- EMPTY STATE -->
+          <sc-if value="{{ noTrips }}" hint-placeholder-val="">
+            <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 18px 20px">
+              <div style="position:relative;width:150px;height:150px;display:grid;place-items:center;margin-bottom:24px">
+                <div style="position:absolute;inset:0;border-radius:42px;background:var(--sky-soft)"></div>
+                <span style="position:relative;color:var(--sky)">{{ ic.emptyBag }}</span>
+                <span style="position:absolute;bottom:8px;right:14px;width:42px;height:42px;border-radius:14px;background:var(--sun);color:#fff;display:grid;place-items:center;box-shadow:0 10px 20px -8px var(--sun)">{{ ic.plus }}</span>
+              </div>
+              <h2 style="font-family:Nunito;font-weight:700;font-size:21px;color:var(--ink);margin:0 0 8px;line-height:1.5">{{ L.emptyTitle }}</h2>
+              <p style="font-size:14px;line-height:1.9;color:var(--muted);margin:0 0 22px;max-width:280px">{{ L.emptyBody }}</p>
+              <button onClick="{{ goCreate }}" class="pw-tap" style="border:0;background:var(--sky);color:#fff;font-family:Nunito;font-weight:600;font-size:15px;padding:15px 26px;border-radius:15px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 14px 24px -12px var(--sky)">{{ ic.plus }} {{ L.emptyCta }}</button>
+              <button onClick="{{ loadSample }}" class="pw-tap" style="margin-top:12px;border:0;background:transparent;color:var(--sky-deep);font-weight:700;font-size:13.5px;cursor:pointer;padding:8px">{{ L.loadSample }}</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ============ CREATE / EDIT ============ -->
+      <sc-if value="{{ isCreate }}" hint-placeholder-val="{{ true }}">
+        <div class="pw-scr" style="padding:8px 22px 30px">
+          <div style="display:flex;align-items:center;gap:13px;padding:10px 0 18px">
+            <button onClick="{{ createBack }}" class="pw-tap" aria-label="{{ L.back }}" style="width:42px;height:42px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer">{{ ic.chevL }}</button>
+            <div>
+              <h1 style="font-family:Nunito;font-weight:700;font-size:20px;line-height:1.45;color:var(--ink);margin:0">{{ L.createTitle }}</h1>
+              <p style="font-size:12.5px;color:var(--muted);margin:2px 0 0;line-height:1.6">{{ createStepLabel }}</p>
+            </div>
+          </div>
+
+          <!-- step bar -->
+          <div style="display:flex;gap:6px;margin-bottom:24px">
+            <sc-for list="{{ stepDots }}" as="s" hint-placeholder-count="2"><div style="flex:1;height:6px;border-radius:6px;background:{{ s.bg }};transition:background .3s"></div></sc-for>
+          </div>
+
+          <!-- STEP 1: details -->
+          <sc-if value="{{ step1 }}" hint-placeholder-val="{{ true }}">
+            <div class="pw-scr">
+              <label style="font-size:13.5px;font-weight:600;color:var(--ink);display:block;margin-bottom:8px">{{ L.destLabel }}</label>
+              <div style="position:relative;margin-bottom:8px">
+                <span style="position:absolute;left:15px;top:17px;color:var(--faint)">{{ ic.pinSm }}</span>
+                <input list="pw-dests" value="{{ form.destination }}" onChange="{{ onDest }}" placeholder="{{ L.destPh }}" style="width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:15px 14px 15px 46px;font-family:'Noto Sans Thai',Nunito;font-size:15px;color:var(--ink);outline:none" />
+                <datalist id="pw-dests"><sc-for list="{{ destSuggest }}" as="d" hint-placeholder-count="3"><option value="{{ d }}"></option></sc-for></datalist>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px">
+                <sc-for list="{{ destChips }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" class="pw-tap" style="border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:20px;cursor:pointer;font-family:'Noto Sans Thai',Nunito">{{ c.label }}</button></sc-for>
+              </div>
+
+              <div style="display:flex;gap:12px;margin-bottom:8px">
+                <div style="flex:1"><label style="font-size:13.5px;font-weight:600;color:var(--ink);display:block;margin-bottom:8px">{{ L.startDate }}</label><input type="date" value="{{ form.start }}" onChange="{{ onStart }}" style="width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px 12px;font-family:Nunito;font-size:14px;color:var(--ink);outline:none" /></div>
+                <div style="flex:1"><label style="font-size:13.5px;font-weight:600;color:var(--ink);display:block;margin-bottom:8px">{{ L.endDate }}</label><input type="date" value="{{ form.end }}" onChange="{{ onEnd }}" style="width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px 12px;font-family:Nunito;font-size:14px;color:var(--ink);outline:none" /></div>
+              </div>
+              <sc-if value="{{ daysLabel }}" hint-placeholder-val=""><div style="display:flex;align-items:center;gap:7px;color:var(--sky-deep);font-size:13px;font-weight:700;margin-bottom:6px">{{ ic.calSm }}<span>{{ daysLabel }}</span></div></sc-if>
+              <sc-if value="{{ createError }}" hint-placeholder-val=""><div style="display:flex;align-items:center;gap:7px;color:var(--danger);font-size:13px;line-height:1.7;margin-top:6px">{{ ic.alertSm }}<span>{{ createError }}</span></div></sc-if>
+            </div>
+          </sc-if>
+
+          <!-- STEP 2: activities -->
+          <sc-if value="{{ step2 }}" hint-placeholder-val="">
+            <div class="pw-scr">
+              <p style="font-size:14px;line-height:1.85;color:var(--muted);margin:0 0 18px">{{ L.actHint }}</p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+                <sc-for list="{{ actList }}" as="a" hint-placeholder-count="6">
+                  <button onClick="{{ a.toggle }}" class="pw-tap" style="border:2px solid {{ a.bd }};background:{{ a.bg }};border-radius:16px;padding:16px 13px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:9px;font-family:'Noto Sans Thai',Nunito">
+                    <span style="color:{{ a.fg }}">{{ a.icon }}</span>
+                    <span style="font-weight:600;font-size:14px;color:{{ a.txt }};line-height:1.5">{{ a.label }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- STEP 3: review -->
+          <sc-if value="{{ step3 }}" hint-placeholder-val="">
+            <div class="pw-scr">
+              <div style="background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+                  <div><p style="font-size:11.5px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);margin:0 0 4px">{{ L.destLabel }}</p><h3 style="font-family:Nunito;font-weight:700;font-size:18px;color:var(--ink);margin:0;line-height:1.45;display:flex;align-items:center;gap:7px">{{ ic.pinSm }}{{ form.destination }}</h3></div>
+                  <span style="font-size:12px;font-weight:600;color:var(--sky-deep);background:var(--sky-soft);padding:7px 11px;border-radius:10px">{{ daysShort }}</span>
+                </div>
+                <div style="border-top:1px dashed var(--line);padding-top:14px;display:flex;gap:13px;align-items:center">
+                  <span style="flex:none;width:46px;height:46px;border-radius:13px;background:var(--sun-soft);color:var(--sun);display:grid;place-items:center">{{ reviewWeatherIcon }}</span>
+                  <div style="flex:1">
+                    <p style="font-size:13.5px;font-weight:600;color:var(--ink);margin:0 0 2px;line-height:1.6">{{ reviewWeatherTxt }}</p>
+                    <p style="font-size:11.5px;color:var(--muted);margin:0;line-height:1.7">{{ reviewWeatherSrc }}</p>
+                  </div>
+                </div>
+              </div>
+              <div style="background:var(--sky-soft);border-radius:16px;padding:15px 16px;display:flex;gap:11px;align-items:flex-start">
+                <span style="flex:none;color:var(--sky-deep);margin-top:1px">{{ ic.spark }}</span>
+                <p style="font-size:13.5px;line-height:1.85;color:var(--ink);margin:0">{{ reviewPreview }}</p>
+              </div>
+            </div>
+          </sc-if>
+
+          <div style="margin-top:26px;display:flex;gap:11px">
+            <button onClick="{{ createNext }}" class="pw-tap" style="flex:1;border:0;background:{{ step3 ? 'var(--sun)' : 'var(--sky)' }};color:#fff;font-family:Nunito;font-weight:600;font-size:16px;padding:16px;border-radius:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 14px 24px -12px var(--sky)">{{ createCta }} {{ createCtaIcon }}</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ CHECKLIST (DETAIL) ============ -->
+      <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+        <div class="pw-scr" style="padding:0 0 120px">
+          <!-- header -->
+          <div style="background:radial-gradient(120% 80% at 85% -10%, rgba(255,255,255,.2), transparent 55%), linear-gradient(160deg,var(--sky) 0%, var(--sky-deep) 62%, var(--sky-deeper) 100%);color:#fff;padding:10px 22px 22px;border-radius:0 0 28px 28px">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0 14px">
+              <button onClick="{{ goDashboard }}" class="pw-tap" aria-label="{{ L.back }}" style="width:40px;height:40px;border-radius:13px;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer">{{ ic.chevL }}</button>
+              <div style="display:flex;gap:9px">
+                <button onClick="{{ editTrip }}" class="pw-tap" aria-label="{{ L.edit }}" style="width:40px;height:40px;border-radius:13px;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer">{{ ic.edit }}</button>
+                <button onClick="{{ saveTemplate }}" class="pw-tap" aria-label="{{ L.saveTpl }}" style="width:40px;height:40px;border-radius:13px;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer">{{ ic.save }}</button>
+              </div>
+            </div>
+            <h1 style="font-family:Nunito;font-weight:700;font-size:25px;line-height:1.45;margin:0 0 5px;display:flex;align-items:center;gap:8px">{{ ic.pin }}{{ listDest }}</h1>
+            <p style="font-size:13.5px;line-height:1.8;margin:0 0 16px;color:rgba(255,255,255,.9)">{{ listDates }}</p>
+            <!-- weather proof card -->
+            <div style="background:rgba(255,255,255,.15);border-radius:15px;padding:13px 14px;display:flex;align-items:center;gap:12px">
+              <span style="flex:none;color:#fff">{{ listWeatherIcon }}</span>
+              <div style="flex:1;min-width:0">
+                <p style="font-size:13.5px;font-weight:600;margin:0 0 2px;line-height:1.6">{{ listWeatherTxt }}</p>
+                <p style="font-size:11px;margin:0;color:rgba(255,255,255,.82);line-height:1.6">{{ listWeatherSrc }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- progress -->
+          <div style="padding:18px 22px 4px">
+            <div style="background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:15px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+                <span style="font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:7px">{{ progressIcon }} {{ progressLabel }}</span>
+                <span style="font-size:14px;font-weight:700;color:var(--ok);font-family:Nunito">{{ listProgress }}%</span>
+              </div>
+              <div style="height:9px;border-radius:9px;background:var(--line);overflow:hidden"><div style="height:100%;width:{{ listProgress }}%;background:linear-gradient(90deg,var(--ok),#3cc488);border-radius:9px;transition:width .35s"></div></div>
+              <p style="font-size:12px;color:var(--muted);margin:9px 0 0;line-height:1.7">{{ progressSub }}</p>
+            </div>
+          </div>
+
+          <!-- groups -->
+          <div style="padding:14px 22px 0;display:flex;flex-direction:column;gap:16px">
+            <sc-for list="{{ groupList }}" as="g" hint-placeholder-count="4">
+              <div>
+                <div style="display:flex;align-items:center;gap:9px;margin:0 2px 11px">
+                  <span style="flex:none;width:34px;height:34px;border-radius:11px;background:{{ g.iconBg }};color:{{ g.iconFg }};display:grid;place-items:center">{{ g.icon }}</span>
+                  <h3 style="font-family:Nunito;font-weight:600;font-size:15.5px;color:var(--ink);margin:0;flex:1;line-height:1.5">{{ g.name }}</h3>
+                  <span style="font-size:12px;font-weight:600;color:var(--muted)">{{ g.count }}</span>
+                </div>
+                <div style="background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden">
+                  <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+                    <div onClick="{{ it.toggle }}" class="pw-tap" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid var(--line)">
+                      <span style="flex:none;width:25px;height:25px;border-radius:8px;border:2px solid {{ it.boxBd }};background:{{ it.boxBg }};color:#fff;display:grid;place-items:center">{{ it.check }}</span>
+                      <div style="flex:1;min-width:0">
+                        <p style="font-size:14.5px;font-weight:700;margin:0;line-height:1.6;color:{{ it.txtColor }};text-decoration:{{ it.deco }}">{{ it.name }}</p>
+                        <sc-if value="{{ it.why }}" hint-placeholder-val=""><span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:{{ it.whyFg }};background:{{ it.whyBg }};padding:2px 7px;border-radius:6px;margin-top:5px">{{ it.whyIcon }}{{ it.why }}</span></sc-if>
+                      </div>
+                      <sc-if value="{{ it.qtyShow }}" hint-placeholder-val=""><span style="flex:none;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);padding:4px 9px;border-radius:8px">{{ it.qty }}</span></sc-if>
+                    </div>
+                  </sc-for>
+                  <!-- add custom row -->
+                  <div style="display:flex;align-items:center;gap:10px;padding:11px 15px">
+                    <span style="flex:none;color:var(--faint)">{{ ic.plusSm }}</span>
+                    <input value="{{ g.draft }}" onChange="{{ g.onDraft }}" placeholder="{{ L.addItem }}" style="flex:1;border:0;background:transparent;font-family:'Noto Sans Thai',Nunito;font-size:14px;color:var(--ink);outline:none" />
+                    <button onClick="{{ g.add }}" class="pw-tap" style="border:0;background:var(--sky-soft);color:var(--sky-deep);font-weight:600;font-size:12.5px;padding:7px 12px;border-radius:9px;cursor:pointer">{{ L.add }}</button>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="padding:22px 22px 0">
+            <button onClick="{{ saveTemplate }}" class="pw-tap" style="width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--sky-deep);font-family:Nunito;font-weight:600;font-size:15px;padding:15px;border-radius:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">{{ ic.save }} {{ L.saveTplBtn }}</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ SETTINGS ============ -->
+      <sc-if value="{{ isSet }}" hint-placeholder-val="{{ true }}">
+        <div class="pw-scr" style="padding:8px 22px 110px">
+          <div style="display:flex;align-items:center;gap:13px;padding:10px 0 22px">
+            <button onClick="{{ goDashboard }}" class="pw-tap" aria-label="{{ L.back }}" style="width:42px;height:42px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer">{{ ic.chevL }}</button>
+            <h1 style="font-family:Nunito;font-weight:700;font-size:22px;line-height:1.45;color:var(--ink);margin:0">{{ L.settings }}</h1>
+          </div>
+
+          <!-- account -->
+          <div style="background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;align-items:center;gap:13px;margin-bottom:22px">
+            <span style="flex:none;width:52px;height:52px;border-radius:16px;background:var(--sky);color:#fff;display:grid;place-items:center;font-family:Nunito;font-weight:700;font-size:20px">{{ userInitial }}</span>
+            <div style="flex:1;min-width:0"><h3 style="font-family:Nunito;font-weight:600;font-size:16px;color:var(--ink);margin:0 0 2px;line-height:1.5">{{ userName }}</h3><p style="font-size:13px;color:var(--muted);margin:0;line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ userEmail }}</p></div>
+          </div>
+
+          <p style="font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);margin:0 0 10px 4px">{{ L.secGeneral }}</p>
+          <div style="background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:22px">
+            <!-- language -->
+            <div style="display:flex;align-items:center;gap:13px;padding:15px;border-bottom:1px solid var(--line)">
+              <span style="flex:none;width:38px;height:38px;border-radius:12px;background:var(--sky-soft);color:var(--sky-deep);display:grid;place-items:center">{{ ic.globe }}</span>
+              <span style="flex:1;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.6">{{ L.language }}</span>
+              <div style="display:flex;background:var(--bg);border-radius:11px;padding:3px">
+                <button onClick="{{ setTh }}" class="pw-tap" style="border:0;cursor:pointer;font-family:Nunito;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;background:{{ thBg }};color:{{ thFg }}">ไทย</button>
+                <button onClick="{{ setEn }}" class="pw-tap" style="border:0;cursor:pointer;font-family:Nunito;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;background:{{ enBg }};color:{{ enFg }}">EN</button>
+              </div>
+            </div>
+            <!-- units -->
+            <div style="display:flex;align-items:center;gap:13px;padding:15px">
+              <span style="flex:none;width:38px;height:38px;border-radius:12px;background:var(--sky-soft);color:var(--sky-deep);display:grid;place-items:center">{{ ic.thermo }}</span>
+              <span style="flex:1;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.6">{{ L.units }}</span>
+              <div style="display:flex;background:var(--bg);border-radius:11px;padding:3px">
+                <button onClick="{{ setC }}" class="pw-tap" style="border:0;cursor:pointer;font-family:Nunito;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;background:{{ cBg }};color:{{ cFg }}">°C</button>
+                <button onClick="{{ setF }}" class="pw-tap" style="border:0;cursor:pointer;font-family:Nunito;font-weight:600;font-size:13px;padding:7px 14px;border-radius:9px;background:{{ fBg }};color:{{ fFg }}">°F</button>
+              </div>
+            </div>
+          </div>
+
+          <p style="font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);margin:0 0 10px 4px">{{ L.secNotify }}</p>
+          <div style="background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px">
+            <div style="display:flex;align-items:center;gap:13px;padding:15px;border-bottom:1px solid var(--line)">
+              <span style="flex:none;width:38px;height:38px;border-radius:12px;background:var(--sun-soft);color:var(--sun);display:grid;place-items:center">{{ ic.bell }}</span>
+              <div style="flex:1"><p style="font-size:14.5px;font-weight:700;color:var(--ink);margin:0 0 2px;line-height:1.6">{{ L.notifyTitle }}</p><p style="font-size:11.5px;color:var(--muted);margin:0;line-height:1.7">{{ notifySub }}</p></div>
+              <button onClick="{{ toggleNotify }}" class="pw-tap" aria-label="{{ L.notifyTitle }}" style="flex:none;width:50px;height:29px;border-radius:20px;border:0;cursor:pointer;background:{{ notifyTrack }};position:relative;transition:background .2s"><span style="position:absolute;top:3px;left:{{ notifyKnob }};width:23px;height:23px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 5px rgba(0,0,0,.25)"></span></button>
+            </div>
+            <button onClick="{{ testNotify }}" class="pw-tap" style="width:100%;border:0;background:transparent;display:flex;align-items:center;gap:13px;padding:15px;cursor:pointer;text-align:left">
+              <span style="flex:none;width:38px;height:38px;border-radius:12px;background:var(--sky-soft);color:var(--sky-deep);display:grid;place-items:center">{{ ic.bellRing }}</span>
+              <span style="flex:1;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.6">{{ L.testNotify }}</span>
+              <span style="color:var(--faint)">{{ ic.chevR }}</span>
+            </button>
+          </div>
+
+          <p style="font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);margin:0 0 10px 4px">{{ L.secApp }}</p>
+          <div style="background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:22px">
+            <button onClick="{{ showEmpty }}" class="pw-tap" style="width:100%;border:0;background:transparent;display:flex;align-items:center;gap:13px;padding:15px;cursor:pointer;text-align:left;border-bottom:1px solid var(--line)">
+              <span style="flex:none;width:38px;height:38px;border-radius:12px;background:var(--bg);color:var(--muted);display:grid;place-items:center">{{ ic.refresh }}</span>
+              <span style="flex:1;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.6">{{ L.clearData }}</span>
+              <span style="color:var(--faint)">{{ ic.chevR }}</span>
+            </button>
+            <button onClick="{{ showError }}" class="pw-tap" style="width:100%;border:0;background:transparent;display:flex;align-items:center;gap:13px;padding:15px;cursor:pointer;text-align:left">
+              <span style="flex:none;width:38px;height:38px;border-radius:12px;background:var(--bg);color:var(--muted);display:grid;place-items:center">{{ ic.info }}</span>
+              <span style="flex:1;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.6">{{ L.about }}</span>
+              <span style="font-size:12px;color:var(--faint);font-weight:700">v1.0</span>
+            </button>
+          </div>
+
+          <button onClick="{{ doLogout }}" class="pw-tap" style="width:100%;border:1.5px solid #F3D6D6;background:#FDF1F1;color:var(--danger);font-family:Nunito;font-weight:600;font-size:15px;padding:15px;border-radius:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">{{ ic.logout }} {{ L.logout }}</button>
+        </div>
+      </sc-if>
+
+      <!-- ============ ERROR / 404 ============ -->
+      <sc-if value="{{ isErr }}" hint-placeholder-val="">
+        <div class="pw-scr" style="min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 30px">
+          <div style="position:relative;width:160px;height:160px;display:grid;place-items:center;margin-bottom:28px">
+            <div style="position:absolute;inset:0;border-radius:46px;background:var(--sun-soft)"></div>
+            <span style="position:relative;color:var(--sun)">{{ ic.lost }}</span>
+          </div>
+          <p style="font-family:Nunito;font-weight:700;font-size:60px;color:var(--sky);margin:0;line-height:1">404</p>
+          <h1 style="font-family:Nunito;font-weight:700;font-size:22px;color:var(--ink);margin:12px 0 8px;line-height:1.5">{{ L.errTitle }}</h1>
+          <p style="font-size:14px;line-height:1.9;color:var(--muted);margin:0 0 26px;max-width:280px">{{ L.errBody }}</p>
+          <button onClick="{{ goDashboard }}" class="pw-tap" style="border:0;background:var(--sky);color:#fff;font-family:Nunito;font-weight:600;font-size:15px;padding:15px 28px;border-radius:15px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 14px 24px -12px var(--sky)">{{ ic.home }} {{ L.errCta }}</button>
+        </div>
+      </sc-if>
+
+    </div>
+
+    <!-- bottom tab bar -->
+    <sc-if value="{{ showTab }}" hint-placeholder-val="">
+      <div style="flex:none;position:relative;background:var(--card);border-top:1px solid var(--line);padding:9px 30px 26px;display:flex;align-items:flex-end;justify-content:space-between;z-index:20">
+        <button onClick="{{ goDashboard }}" class="pw-tap" aria-label="{{ L.tabHome }}" style="border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:{{ tabHomeColor }};font-family:Nunito;font-weight:600;font-size:11px">{{ tabHomeIcon }}<span>{{ L.tabHome }}</span></button>
+        <button onClick="{{ goCreate }}" class="pw-tap" aria-label="{{ L.tabNew }}" style="border:0;background:var(--sun);cursor:pointer;width:56px;height:56px;border-radius:19px;display:grid;place-items:center;color:#fff;margin-top:-30px;box-shadow:0 12px 22px -8px var(--sun)">{{ ic.plusBig }}</button>
+        <button onClick="{{ goSettings }}" class="pw-tap" aria-label="{{ L.settings }}" style="border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:{{ tabSetColor }};font-family:Nunito;font-weight:600;font-size:11px">{{ tabSetIcon }}<span>{{ L.tabSettings }}</span></button>
+      </div>
+    </sc-if>
+
+    <!-- toasts -->
+    <div style="position:absolute;top:54px;left:16px;right:16px;z-index:50;display:flex;flex-direction:column;gap:8px;pointer-events:none">
+      <sc-for list="{{ toasts }}" as="t" hint-placeholder-count="0">
+        <div style="animation:pwToast .3s ease both;background:var(--ink);color:#fff;border-radius:15px;padding:13px 15px;display:flex;align-items:center;gap:11px;box-shadow:0 16px 34px -12px rgba(0,0,0,.5)">
+          <span style="flex:none;width:34px;height:34px;border-radius:11px;background:{{ t.iconBg }};color:#fff;display:grid;place-items:center">{{ t.icon }}</span>
+          <div style="flex:1;min-width:0"><p style="font-family:Nunito;font-weight:600;font-size:13.5px;margin:0 0 1px;line-height:1.5">{{ t.title }}</p><p style="font-size:12px;margin:0;color:rgba(255,255,255,.82);line-height:1.6">{{ t.body }}</p></div>
+        </div>
+      </sc-for>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:430,&quot;height&quot;:900},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Appearance&quot;}}">
+class Component extends DCLogic {
+  PATHS = {
+    logo: '<path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M4 6h16a1 1 0 0 1 1 1v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a1 1 0 0 1 1-1zM12 11v7"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    arrowSm: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 5.5L20 7"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/>',
+    chevL: '<path d="m15 6-6 6 6 6"/>',
+    chevR: '<path d="m9 6 6 6-6 6"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    pinSm: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.8 7.8 0 0 0 0-3l1.7-1.3-1.8-3.1-2 .8a7.6 7.6 0 0 0-2.6-1.5L14.4 2h-3.6l-.3 2.4A7.6 7.6 0 0 0 7.9 5.9l-2-.8L4 8.2l1.7 1.3a7.8 7.8 0 0 0 0 3L4 13.8l1.9 3.1 2-.8a7.6 7.6 0 0 0 2.6 1.5l.3 2.4h3.6l.3-2.4a7.6 7.6 0 0 0 2.6-1.5l2 .8 1.8-3.1z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    plusSm: '<path d="M12 5v14M5 12h14"/>',
+    plusBig: '<path d="M12 5v14M5 12h14"/>',
+    calSm: '<rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>',
+    spark: '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4L12 3zM18.5 14l.8 2.1 2.2.6-2.2.7-.8 2.1-.8-2.1-2.2-.7 2.2-.6.8-2.1z"/>',
+    edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+    save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h7"/>',
+    pkg: '<path d="m12 2 8.5 4.7v10.6L12 22l-8.5-4.7V6.7L12 2z"/><path d="M3.8 6.9 12 11.5l8.2-4.6M12 11.5V22"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    bellRing: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M2 6.5A6 6 0 0 1 4.5 2M22 6.5A6 6 0 0 0 19.5 2"/>',
+    thermo: '<path d="M14 14.5V5a2 2 0 0 0-4 0v9.5a4 4 0 1 0 4 0z"/><path d="M12 8v8"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    home: '<path d="M3 11.5 12 4l9 7.5M5 10v10h14V10"/>',
+    homeFill: '<path d="M3 11.5 12 4l9 7.5M5 10v10h5v-6h4v6h5V10"/>',
+    alertSm: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5h.01"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6 6.4 6.4M17.6 17.6l1.8 1.8M19.4 4.6 17.6 6.4M6.4 17.6 4.6 19.4"/>',
+    cloud: '<path d="M17.5 19a4.3 4.3 0 0 0 .2-8.6 6 6 0 0 0-11.6 1.3A4 4 0 0 0 6.5 19z"/>',
+    rain: '<path d="M17.5 16a4.3 4.3 0 0 0 .2-8.6 6 6 0 0 0-11.6 1.3A4 4 0 0 0 6.5 16M8 19v2.5M12 19.5v2.5M16 19v2.5"/>',
+    snow: '<path d="M12 2v20M4.2 7l15.6 10M19.8 7 4.2 17M8 4l4 2 4-2M8 20l4-2 4 2"/>',
+    hot: '<circle cx="12" cy="13" r="4.2"/><path d="M12 4v2M5.5 6.5 6.9 7.9M18.5 6.5 17.1 7.9M3.5 13H5.5M18.5 13h2"/>',
+    waves: '<path d="M2 7c1.7 0 1.7 1.4 3.5 1.4S7.2 7 9 7s1.7 1.4 3.5 1.4S14.2 7 16 7s1.7 1.4 3.5 1.4S21 7 22 7M2 12.5c1.7 0 1.7 1.4 3.5 1.4S7.2 12.5 9 12.5s1.7 1.4 3.5 1.4 1.7-1.4 3.5-1.4 1.7 1.4 3.5 1.4S21 12.5 22 12.5M2 18c1.7 0 1.7 1.4 3.5 1.4S7.2 18 9 18s1.7 1.4 3.5 1.4S14.2 18 16 18s1.7 1.4 3.5 1.4S21 18 22 18"/>',
+    mountain: '<path d="m8 4 4.5 8 2.5-3.5L21 20H3z"/><circle cx="8" cy="4" r="0"/>',
+    camera: '<path d="M14.5 4 16 6.5h3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3L9.5 4z"/><circle cx="12" cy="13" r="3.4"/>',
+    briefcase: '<rect x="2.5" y="7" width="19" height="13.5" rx="2.5"/><path d="M8 7V5.2A2.2 2.2 0 0 1 10.2 3h3.6A2.2 2.2 0 0 1 16 5.2V7M2.5 12.5h19"/>',
+    tent: '<path d="M12 4 3.5 20h17L12 4zM12 4v16M12 13l-4.5 7M12 13l4.5 7"/>',
+    utensils: '<path d="M4 3v6.5a2 2 0 0 0 2 2 2 2 0 0 0 2-2V3M6 3v18M16 3c-1.6 0-2.8 1.8-2.8 4.5S14.4 12 16 12v9"/>',
+    shirt: '<path d="m15.5 3 5 2.8-2.2 4-2.3-1.4V21H8V8.4L5.7 9.8l-2.2-4 5-2.8 1.7 2.6h2.6L15.5 3z"/>',
+    droplet: '<path d="M12 3.2s5.5 6 5.5 10.3A5.5 5.5 0 0 1 6.5 13.5C6.5 9.2 12 3.2 12 3.2z"/>',
+    zap: '<path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l0-8z"/>',
+    fileText: '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h7"/>',
+    umbrella: '<path d="M12 2.5a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 11.5v7a2.5 2.5 0 0 1-5 0"/>',
+    emptyBag: '<path d="M5 8h54" transform="scale(0)"/><path d="M16 30V22a8 8 0 0 1 16 0v8M9 30h30l-2 28a4 4 0 0 1-4 3.6H15A4 4 0 0 1 11 58z" transform="translate(12 12) scale(2.2)" stroke-width="3"/>',
+    lost: '<circle cx="12" cy="12" r="9"/><path d="M9.2 9.3a3 3 0 0 1 5.6 1.2c0 2-3 3-3 3M12 17h.01" transform="scale(3.3)" stroke-width="0.7"/>',
+  };
+  ICONBOX = { documents:['var(--sky-soft)','var(--sky-deep)','fileText'], clothing:['#FCE9DD','var(--sun)','shirt'], toiletries:['#E4F2F0','#1AA7B8','droplet'], electronics:['#EDE7FB','#7A5BD6','zap'], weather:['var(--sky-soft)','var(--sky-deep)','umbrella'], activity:['var(--ok-soft)','var(--ok)','mountain'], custom:['#F0EEF5','#6B7280','plus'] };
+
+  DEST = {
+    'เชียงใหม่': {th:'เชียงใหม่',en:'Chiang Mai',lo:17,hi:28,rain:20,cond:'partly',intl:false},
+    'chiang mai': {th:'เชียงใหม่',en:'Chiang Mai',lo:17,hi:28,rain:20,cond:'partly',intl:false},
+    'ภูเก็ต': {th:'ภูเก็ต',en:'Phuket',lo:26,hi:33,rain:70,cond:'showers',intl:false,beach:true},
+    'phuket': {th:'ภูเก็ต',en:'Phuket',lo:26,hi:33,rain:70,cond:'showers',intl:false,beach:true},
+    'โตเกียว': {th:'โตเกียว',en:'Tokyo',lo:2,hi:11,rain:25,cond:'cold',intl:true},
+    'tokyo': {th:'โตเกียว',en:'Tokyo',lo:2,hi:11,rain:25,cond:'cold',intl:true},
+    'กรุงเทพ': {th:'กรุงเทพฯ',en:'Bangkok',lo:28,hi:35,rain:30,cond:'hot',intl:false},
+    'bangkok': {th:'กรุงเทพฯ',en:'Bangkok',lo:28,hi:35,rain:30,cond:'hot',intl:false},
+    'ปาย': {th:'ปาย',en:'Pai',lo:13,hi:25,rain:15,cond:'partly',intl:false},
+    'pai': {th:'ปาย',en:'Pai',lo:13,hi:25,rain:15,cond:'partly',intl:false},
+    'เกาะสมุย': {th:'เกาะสมุย',en:'Koh Samui',lo:26,hi:32,rain:55,cond:'showers',intl:false,beach:true},
+    'samui': {th:'เกาะสมุย',en:'Koh Samui',lo:26,hi:32,rain:55,cond:'showers',intl:false,beach:true},
+    'โอซาก้า': {th:'โอซาก้า',en:'Osaka',lo:4,hi:12,rain:30,cond:'cold',intl:true},
+    'osaka': {th:'โอซาก้า',en:'Osaka',lo:4,hi:12,rain:30,cond:'cold',intl:true},
+  };
+
+  ACTS = [
+    {id:'beach', th:'ทะเล / ชายหาด', en:'Beach', icon:'waves'},
+    {id:'hiking', th:'เดินป่า / เทรล', en:'Hiking', icon:'mountain'},
+    {id:'city', th:'เที่ยวในเมือง', en:'City', icon:'camera'},
+    {id:'business', th:'ทำงาน / ประชุม', en:'Business', icon:'briefcase'},
+    {id:'camping', th:'แคมป์ปิ้ง', en:'Camping', icon:'tent'},
+    {id:'food', th:'ตามล่าของกิน', en:'Food trip', icon:'utensils'},
+  ];
+
+  L_ALL = {
+    th: {
+      skip:'ข้าม', loginTitle:'ยินดีต้อนรับกลับมา', loginSub:'เข้าสู่ระบบเพื่อจัดกระเป๋าทริปต่อไปของคุณ',
+      email:'อีเมล', emailPh:'you@email.com', password:'รหัสผ่าน', passwordPh:'รหัสผ่านของคุณ', forgot:'ลืมรหัสผ่าน?',
+      loginBtn:'เข้าสู่ระบบ', or:'หรือ', noAccount:'ยังไม่มีบัญชี?', registerLink:'สมัครสมาชิก', langSwitch:'English',
+      regTitle:'เริ่มจัดกระเป๋าให้ฉลาดขึ้น', regSub:'สร้างบัญชีฟรี เก็บเทมเพลตทริปไว้ใช้ซ้ำได้ตลอด', name:'ชื่อที่ใช้แสดง', namePh:'เช่น มะนาว',
+      regPassPh:'อย่างน้อย 6 ตัวอักษร', regTerms:'การสมัครถือว่าคุณยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว', regBtn:'สร้างบัญชี',
+      haveAccount:'มีบัญชีอยู่แล้ว?', loginLink:'เข้าสู่ระบบ', back:'ย้อนกลับ',
+      settings:'ตั้งค่า', nextTrip:'ทริปถัดไป', packed:'แพ็กแล้ว', openList:'เปิดเช็กลิสต์', yourTrips:'ทริปของคุณ',
+      templates:'เทมเพลตที่บันทึกไว้', useTpl:'ใช้เทมเพลต',
+      emptyTitle:'ยังไม่มีทริปในกระเป๋า', emptyBody:'เพิ่มปลายทางและวันเดินทาง แล้วเราจะสร้างเช็กลิสต์จากข้อมูลอากาศตัวอย่าง', emptyCta:'สร้างทริปแรก', loadSample:'หรือลองดูทริปตัวอย่าง',
+      createTitle:'สร้างทริปใหม่', destLabel:'ปลายทาง', destPh:'เช่น เชียงใหม่, ภูเก็ต, โตเกียว', startDate:'วันออกเดินทาง', endDate:'วันกลับ',
+      actHint:'จะไปทำอะไรบ้าง? เลือกได้หลายข้อ เราจะเพิ่มของให้ตรงกับกิจกรรม', useTpl2:'',
+      addItem:'เพิ่มของที่อยากใส่เอง...', add:'เพิ่ม', saveTplBtn:'บันทึกเป็นเทมเพลตไว้ใช้ซ้ำ', saveTpl:'บันทึกเทมเพลต', edit:'แก้ไขทริป',
+      language:'ภาษา', units:'หน่วยอุณหภูมิ', secGeneral:'ทั่วไป', secNotify:'การแจ้งเตือน', secApp:'แอป',
+      notifyTitle:'เตือนก่อนเดินทาง', testNotify:'ทดสอบการแจ้งเตือน', clearData:'ดูสถานะว่าง (ล้างทริปตัวอย่าง)', about:'เกี่ยวกับ Packwise',
+      logout:'ออกจากระบบ', tabHome:'หน้าหลัก', tabNew:'ทริปใหม่', tabSettings:'ตั้งค่า',
+      errTitle:'ไม่เจอหน้าที่คุณหา', errBody:'หน้านี้อาจถูกย้ายหรือลบไปแล้ว ลองกลับไปหน้าหลักเพื่อดูทริปของคุณ', errCta:'กลับหน้าหลัก',
+      progressDone:'แพ็กครบแล้ว พร้อมออกเดินทาง', progressGo:'ความคืบหน้าการแพ็ก',
+    },
+    en: {
+      skip:'Skip', loginTitle:'Welcome back', loginSub:'Log in to keep packing for your next trip.',
+      email:'Email', emailPh:'you@email.com', password:'Password', passwordPh:'Your password', forgot:'Forgot password?',
+      loginBtn:'Log in', or:'or', noAccount:"Don't have an account?", registerLink:'Sign up', langSwitch:'ภาษาไทย',
+      regTitle:'Pack smarter, every trip', regSub:'Create a free account and save reusable trip templates.', name:'Display name', namePh:'e.g. Mana',
+      regPassPh:'At least 6 characters', regTerms:'By signing up you agree to our Terms of Service and Privacy Policy.', regBtn:'Create account',
+      haveAccount:'Already have an account?', loginLink:'Log in', back:'Back',
+      settings:'Settings', nextTrip:'Next trip', packed:'Packed', openList:'Open list', yourTrips:'Your trips',
+      templates:'Saved templates', useTpl:'Use template',
+      emptyTitle:'No trips packed yet', emptyBody:'Add a destination and dates, and we will build a checklist from sample forecast data.', emptyCta:'Create first trip', loadSample:'Or load a sample trip',
+      createTitle:'New trip', destLabel:'Destination', destPh:'e.g. Chiang Mai, Phuket, Tokyo', startDate:'Departure', endDate:'Return',
+      actHint:'What will you be doing? Pick any that apply and we will add matching gear.', useTpl2:'',
+      addItem:'Add your own item...', add:'Add', saveTplBtn:'Save as a reusable template', saveTpl:'Save template', edit:'Edit trip',
+      language:'Language', units:'Temperature unit', secGeneral:'General', secNotify:'Notifications', secApp:'App',
+      notifyTitle:'Pre-trip reminder', testNotify:'Send a test notification', clearData:'View empty state (clear samples)', about:'About Packwise',
+      logout:'Log out', tabHome:'Home', tabNew:'New trip', tabSettings:'Settings',
+      errTitle:'Page not found', errBody:'This page may have moved or been deleted. Head back home to see your trips.', errCta:'Back to home',
+      progressDone:'All packed — ready to go', progressGo:'Packing progress',
+    },
+  };
+
+  state = {
+    booted:false, lang:'th', screen:'onboarding', onbStep:0, authMode:'login',
+    auth:{email:'',password:'',name:''}, authError:'', user:null,
+    trips:[], templates:[], activeTripId:null,
+    form:{destination:'',start:'',end:'',activities:[],fromTpl:null,editId:null}, createStep:1, createError:'',
+    drafts:{}, toasts:[], notifyOn:true, units:'c', toastSeq:0,
+  };
+
+  mapView(v){ return v==='empty'?'dashboard':(v==='detail'?'list':(v||'dashboard')); }
+  componentDidMount(){
+    if(this.props.demo){
+      const lang = this.props.lang || 'th';
+      this.state.lang = lang;
+      const seed = this.makeSamples();
+      let trips=seed.trips, templates=seed.templates;
+      const view=this.props.view||'dashboard';
+      if(view==='empty'){ trips=[]; templates=[]; }
+      const st={ booted:true, lang, trips, templates, user:{name:'มะนาว',email:'mana@packwise.app'}, screen:this.mapView(view), activeTripId: trips[0]?trips[0].id:null };
+      if(view==='create'){ st.createStep=1; st.form={destination:'เชียงใหม่',start:this.offsetDate(9),end:this.offsetDate(12),activities:['hiking','city'],fromTpl:null,editId:null}; }
+      if(view==='login'||view==='register'||view==='onboarding'){ st.user=null; }
+      this.setState(st);
+      return;
+    }
+    let st = {};
+    try{
+      const lang = localStorage.getItem('pw_lang'); if(lang) st.lang = lang;
+      const units = localStorage.getItem('pw_units'); if(units) st.units = units;
+      const nt = localStorage.getItem('pw_notify'); if(nt!=null) st.notifyOn = nt==='1';
+      const u = localStorage.getItem('pw_user'); if(u) st.user = JSON.parse(u);
+      const tr = localStorage.getItem('pw_trips'); if(tr) st.trips = JSON.parse(tr);
+      const tp = localStorage.getItem('pw_templates'); if(tp) st.templates = JSON.parse(tp);
+      const sc = localStorage.getItem('pw_seen'); 
+      if(st.user){ st.screen='dashboard'; }
+      if(!tr && !st.user){ /* first run */ }
+    }catch(e){}
+    st.booted = true;
+    // seed samples on very first run
+    if(!localStorage.getItem('pw_seeded')){
+      const seed = this.makeSamples();
+      st.trips = seed.trips; st.templates = seed.templates;
+      try{ localStorage.setItem('pw_seeded','1'); localStorage.setItem('pw_trips',JSON.stringify(seed.trips)); localStorage.setItem('pw_templates',JSON.stringify(seed.templates)); }catch(e){}
+    }
+    this.setState(st);
+  }
+
+  persist(patch){
+    if(this.props.demo){ this.setState(patch); return; }
+    this.setState(patch, ()=>{
+      try{
+        localStorage.setItem('pw_lang',this.state.lang);
+        localStorage.setItem('pw_units',this.state.units);
+        localStorage.setItem('pw_notify',this.state.notifyOn?'1':'0');
+        if(this.state.user) localStorage.setItem('pw_user',JSON.stringify(this.state.user));
+        localStorage.setItem('pw_trips',JSON.stringify(this.state.trips));
+        localStorage.setItem('pw_templates',JSON.stringify(this.state.templates));
+      }catch(e){}
+    });
+  }
+
+  // ---------- helpers ----------
+  icon(name,size,color){ return React.createElement('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':'true',style:color?{color}:undefined,dangerouslySetInnerHTML:{__html:this.PATHS[name]||''}}); }
+  weatherIconName(c){ return {partly:'cloud',showers:'rain',rain:'rain',cold:'snow',hot:'hot',clear:'sun'}[c]||'cloud'; }
+  matchDest(input){ const k=(input||'').trim().toLowerCase(); if(this.DEST[input&&input.trim()]) return this.DEST[input.trim()]; for(const key in this.DEST){ if(key===k||(k&&key.includes(k))||(k&&k.includes(key))) return this.DEST[key]; } return {th:input||'ปลายทางของคุณ',en:input||'Your destination',lo:24,hi:31,rain:25,cond:'partly',intl:false}; }
+  daysBetween(s,e){ if(!s||!e) return 0; const a=new Date(s),b=new Date(e); const d=Math.round((b-a)/86400000)+1; return d>0?d:0; }
+  fmtDate(s,lang){ if(!s) return ''; const d=new Date(s); const mTh=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; const mEn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return d.getDate()+' '+(lang==='th'?mTh[d.getMonth()]:mEn[d.getMonth()]); }
+  condLabel(c,lang){ const m={partly:['มีเมฆบางส่วน','Partly cloudy'],showers:['ฝนเป็นช่วง','Scattered showers'],rain:['ฝนตก','Rain'],cold:['อากาศหนาว','Cold'],hot:['แดดจัด ร้อน','Hot & sunny'],clear:['ท้องฟ้าแจ่มใส','Clear']}; const v=m[c]||m.partly; return lang==='th'?v[0]:v[1]; }
+  temp(t){ return this.state.units==='f' ? Math.round(t*9/5+32)+'°F' : t+'°C'; }
+
+  uid(){ return 'x'+Math.random().toString(36).slice(2,9); }
+
+  generate(form, w, includeTpl){
+    const days = this.daysBetween(form.start,form.end) || 3;
+    const acts = form.activities||[];
+    const G = {documents:[],clothing:[],toiletries:[],electronics:[],weather:[],activity:[],custom:[]};
+    const add=(g,th,en,qty,whyTh,whyEn)=>G[g].push({id:this.uid(),th,en,qty:qty||'',whyTh:whyTh||'',whyEn:whyEn||'',checked:false});
+    // documents
+    if(w.intl){ add('documents','พาสปอร์ต','Passport','',('ต่างประเทศ'),('International')); add('documents','วีซ่า / เอกสารเข้าเมือง','Visa / entry docs','',''); add('documents','อะแดปเตอร์ปลั๊กไฟ','Power adapter','',''); }
+    add('documents','บัตรประชาชน','ID card','');
+    add('documents','ตั๋วเครื่องบิน / e-ticket','Flight / e-ticket','');
+    add('documents','ที่อยู่โรงแรม','Hotel booking','');
+    add('documents','ประกันการเดินทาง','Travel insurance','');
+    // clothing base
+    add('clothing','เสื้อยืด','T-shirts', days+' '+(this.state.lang==='th'?'ตัว':'pcs'));
+    add('clothing','ชุดชั้นใน','Underwear',(days+1)+' '+(this.state.lang==='th'?'ชุด':'pairs'));
+    add('clothing','ถุงเท้า','Socks', days+' '+(this.state.lang==='th'?'คู่':'pairs'));
+    add('clothing','ชุดนอน','Sleepwear','1');
+    // temp-based clothing
+    if(w.lo<15){ add('clothing','เสื้อโค้ทกันหนาว','Winter coat','1','หนาว '+this.temp(w.lo),'Cold '+this.temp(w.lo)); add('clothing','ผ้าพันคอ + ถุงมือ','Scarf & gloves','','หนาว '+this.temp(w.lo),'Cold '+this.temp(w.lo)); add('clothing','เสื้อกันหนาว (ฮีตเทค)','Thermal layer', days+'','หนาว','Cold'); }
+    else if(w.lo<22){ add('clothing','เสื้อแจ็คเก็ตบาง','Light jacket','1','เย็น '+this.temp(w.lo),'Cool '+this.temp(w.lo)); add('clothing','เสื้อแขนยาว','Long-sleeve','2','เย็นตอนเช้า','Cool mornings'); }
+    if(w.hi>=31){ add('clothing','เสื้อผ้าระบายอากาศ','Breathable wear','','ร้อน '+this.temp(w.hi),'Hot '+this.temp(w.hi)); add('clothing','หมวกกันแดด','Sun hat','','แดดจัด','Strong sun'); }
+    // toiletries
+    add('toiletries','แปรง + ยาสีฟัน','Toothbrush & paste','');
+    add('toiletries','สบู่ / แชมพูแบบพกพา','Travel soap & shampoo','');
+    add('toiletries','ครีมกันแดด SPF50','Sunscreen SPF50','', (w.hi>=30||acts.includes('beach'))?'แดดแรง':'', (w.hi>=30||acts.includes('beach'))?'Strong sun':'');
+    add('toiletries','ยาประจำตัว / ยาสามัญ','Personal & basic meds','');
+    add('toiletries','ผ้าเช็ดตัว','Towel','');
+    // electronics
+    add('electronics','สายชาร์จโทรศัพท์','Phone charger','');
+    add('electronics','พาวเวอร์แบงก์','Power bank','');
+    add('electronics','หูฟัง','Earphones','');
+    // weather-specific
+    if(w.rain>=50){ add('weather','ร่มพับ','Folding umbrella','1','ฝน '+w.rain+'%','Rain '+w.rain+'%'); add('weather','เสื้อกันฝน','Rain jacket','1','ฝน '+w.rain+'%','Rain '+w.rain+'%'); add('weather','ถุงกันน้ำใส่มือถือ','Waterproof phone pouch','','ฝน '+w.rain+'%','Rain '+w.rain+'%'); }
+    else if(w.rain>=25){ add('weather','ร่มพับ','Folding umbrella','1','ฝนบางช่วง '+w.rain+'%','Showers '+w.rain+'%'); }
+    if(w.lo<15){ add('weather','แผ่นแปะร้อน / ฮอตแพ็ก','Hand warmers','','หนาว '+this.temp(w.lo),'Cold'); }
+    // activities
+    if(acts.includes('beach')){ add('activity','ชุดว่ายน้ำ','Swimwear','','กิจกรรม: ทะเล','Activity: Beach'); add('activity','แว่นกันแดด','Sunglasses','','กิจกรรม: ทะเล','Activity: Beach'); add('activity','รองเท้าแตะ','Flip-flops','','กิจกรรม: ทะเล','Activity: Beach'); }
+    if(acts.includes('hiking')){ add('activity','รองเท้าเดินป่า','Hiking boots','','กิจกรรม: เดินป่า','Activity: Hiking'); add('activity','ยากันยุง','Insect repellent','','กิจกรรม: เดินป่า','Activity: Hiking'); add('activity','ขวดน้ำ','Water bottle','','กิจกรรม: เดินป่า','Activity: Hiking'); }
+    if(acts.includes('city')){ add('activity','รองเท้าผ้าใบใส่สบาย','Comfy sneakers','','กิจกรรม: เที่ยวเมือง','Activity: City'); add('activity','ซิม / eSIM','SIM / eSIM','','กิจกรรม: เที่ยวเมือง','Activity: City'); }
+    if(acts.includes('business')){ add('activity','เสื้อเชิ้ต / สูท','Shirt / suit','','กิจกรรม: ทำงาน','Activity: Business'); add('activity','รองเท้าหนัง','Dress shoes','','กิจกรรม: ทำงาน','Activity: Business'); add('activity','โน้ตบุ๊ก + สายชาร์จ','Laptop & charger','','กิจกรรม: ทำงาน','Activity: Business'); }
+    if(acts.includes('camping')){ add('activity','เต็นท์ + ถุงนอน','Tent & sleeping bag','','กิจกรรม: แคมป์','Activity: Camping'); add('activity','ไฟฉายคาดหัว','Headlamp','','กิจกรรม: แคมป์','Activity: Camping'); }
+    if(acts.includes('food')){ add('activity','ยาลดกรด / ยาช่วยย่อย','Antacid / digestive aid','','กิจกรรม: ของกิน','Activity: Food'); add('activity','กระเป๋าผ้าใส่ของฝาก','Tote bag for snacks','','กิจกรรม: ของกิน','Activity: Food'); }
+    // merge template custom items
+    if(includeTpl && includeTpl.items){ includeTpl.items.forEach(it=> add('custom', it.th, it.en, '', this.state.lang==='th'?'จากเทมเพลต':'', this.state.lang==='th'?'':'From template')); }
+    const order=['documents','clothing','weather','toiletries','electronics','activity','custom'];
+    const names={documents:['เอกสารสำคัญ','Documents'],clothing:['เสื้อผ้า','Clothing'],weather:['ตามสภาพอากาศ','Weather gear'],toiletries:['ของใช้ส่วนตัว','Toiletries'],electronics:['อุปกรณ์อิเล็กทรอนิกส์','Electronics'],activity:['ตามกิจกรรม','For your activities'],custom:['เพิ่มเอง','Your additions']};
+    return order.filter(k=>G[k].length).map(k=>({id:k, key:k, nameTh:names[k][0], nameEn:names[k][1], items:G[k]}));
+  }
+
+  makeSamples(){
+    const w = this.DEST['ภูเก็ต'];
+    const form = {destination:'ภูเก็ต', start:this.offsetDate(5), end:this.offsetDate(7), activities:['beach','food']};
+    const groups = this.generate(form, w, null);
+    // check a few
+    let n=0; groups.forEach(g=>g.items.forEach(it=>{ if(n<5){it.checked=true;n++;} }));
+    const trip = {id:this.uid(), destination:'ภูเก็ต', start:form.start, end:form.end, activities:form.activities, weather:{lo:w.lo,hi:w.hi,rain:w.rain,cond:w.cond,intl:w.intl,th:w.th,en:w.en}, groups, createdAt:Date.now(), pulledAt:Date.now()};
+    const tpl = {id:this.uid(), name:'ทริปทะเล 3 วัน', nameEn:'Beach trip · 3 days', items:[{th:'ชุดว่ายน้ำสำรอง',en:'Spare swimwear'},{th:'กล้องกันน้ำ',en:'Waterproof camera'},{th:'ครีมหลังออกแดด',en:'After-sun lotion'}], createdAt:Date.now()};
+    return {trips:[trip], templates:[tpl]};
+  }
+  offsetDate(d){ const x=new Date(); x.setDate(x.getDate()+d); return x.toISOString().slice(0,10); }
+
+  addToast(title,body,iconName,bg){ const id=++this.state.toastSeq; const t={id,title,body,iconName,bg:bg||'var(--ok)'}; this.setState(s=>({toasts:[...s.toasts,t],toastSeq:id})); setTimeout(()=>{ this.setState(s=>({toasts:s.toasts.filter(x=>x.id!==id)})); },3200); }
+
+  // ---------- nav ----------
+  go(screen){ this.setState({screen, authError:'', createError:''}); }
+
+  // ---------- onboarding ----------
+  // ---------- create flow ----------
+  setForm(k,v){ this.setState(s=>({form:{...s.form,[k]:v}, createError:''})); }
+  toggleAct(id){ this.setState(s=>{ const a=s.form.activities.includes(id)? s.form.activities.filter(x=>x!==id): [...s.form.activities,id]; return {form:{...s.form,activities:a}}; }); }
+  createNext(){
+    const st=this.state;
+    if(st.createStep===1){ if(!st.form.destination.trim()){ this.setState({createError: st.lang==='th'?'กรุณาใส่ปลายทางก่อน':'Please enter a destination'}); return; } if(!st.form.start||!st.form.end){ this.setState({createError: st.lang==='th'?'เลือกวันออกเดินทางและวันกลับ':'Pick departure and return dates'}); return; } if(this.daysBetween(st.form.start,st.form.end)<=0){ this.setState({createError: st.lang==='th'?'วันกลับต้องอยู่หลังวันออกเดินทาง':'Return must be after departure'}); return; } this.setState({createStep:2,createError:''}); return; }
+    if(st.createStep===2){ this.setState({createStep:3}); return; }
+    // step3 -> generate & save trip
+    this.commitTrip();
+  }
+  createBack(){ const st=this.state; if(st.createStep>1){ this.setState({createStep:st.createStep-1, createError:''}); } else { this.go('dashboard'); } }
+  commitTrip(){
+    const f=this.state.form; const w=this.matchDest(f.destination); const tpl = f.fromTpl ? this.state.templates.find(t=>t.id===f.fromTpl) : null;
+    const groups=this.generate(f,w,tpl);
+    const weather={lo:w.lo,hi:w.hi,rain:w.rain,cond:w.cond,intl:w.intl,th:w.th,en:w.en};
+    if(f.editId){ const trips=this.state.trips.map(t=> t.id===f.editId ? {...t, destination:f.destination, start:f.start, end:f.end, activities:f.activities, weather, groups: this.mergeChecks(t.groups,groups), pulledAt:Date.now()} : t); this.persist({trips, screen:'list', activeTripId:f.editId, createStep:1}); this.addToast(this.state.lang==='th'?'อัปเดตทริปแล้ว':'Trip updated', this.state.lang==='th'?'ปรับเช็กลิสต์ตามข้อมูลใหม่':'Checklist refreshed','check'); return; }
+    const trip={id:this.uid(), destination:f.destination, start:f.start, end:f.end, activities:f.activities, weather, groups, createdAt:Date.now(), pulledAt:Date.now()};
+    const trips=[trip,...this.state.trips];
+    this.persist({trips, screen:'list', activeTripId:trip.id, createStep:1, form:{destination:'',start:'',end:'',activities:[],fromTpl:null,editId:null}});
+    this.addToast(this.state.lang==='th'?'สร้างเช็กลิสต์แล้ว':'Checklist ready', (this.state.lang==='th'?'รวม ':'')+ this.countItems(groups)+(this.state.lang==='th'?' รายการจากข้อมูลอากาศตัวอย่าง':' items from sample forecast data'),'check');
+  }
+  mergeChecks(oldG,newG){ const m={}; (oldG||[]).forEach(g=>g.items.forEach(it=>{ m[(it.th||'')+(it.en||'')]=it.checked; })); newG.forEach(g=>g.items.forEach(it=>{ const k=(it.th||'')+(it.en||''); if(m[k]) it.checked=true; })); return newG; }
+  countItems(g){ return g.reduce((a,x)=>a+x.items.length,0); }
+
+  // ---------- checklist ----------
+  activeTrip(){ return this.state.trips.find(t=>t.id===this.state.activeTripId); }
+  toggleItem(gid,iid){ const trips=this.state.trips.map(t=>{ if(t.id!==this.state.activeTripId) return t; return {...t, groups:t.groups.map(g=> g.id!==gid?g:{...g, items:g.items.map(it=> it.id!==iid?it:{...it,checked:!it.checked})})}; }); this.persist({trips}); }
+  setDraft(gid,v){ this.setState(s=>({drafts:{...s.drafts,[gid]:v}})); }
+  addCustom(gid){ const v=(this.state.drafts[gid]||'').trim(); if(!v) return; const trips=this.state.trips.map(t=>{ if(t.id!==this.state.activeTripId) return t; let groups=t.groups.map(g=> g.id!==gid?g:{...g, items:[...g.items,{id:this.uid(),th:v,en:v,qty:'',whyTh:'',whyEn:'',checked:false}]}); return {...t,groups}; }); this.setState(s=>({drafts:{...s.drafts,[gid]:''}})); this.persist({trips}); }
+  saveTemplate(){ const t=this.activeTrip(); if(!t) return; const items=[]; t.groups.forEach(g=>g.items.forEach(it=>items.push({th:it.th,en:it.en}))); const w=this.matchDest(t.destination); const name=(this.state.lang==='th'?w.th:w.en)+' · '+this.daysBetween(t.start,t.end)+(this.state.lang==='th'?' วัน':'d'); const tpl={id:this.uid(),name,nameEn:w.en+' · '+this.daysBetween(t.start,t.end)+'d',items,createdAt:Date.now()}; const templates=[tpl,...this.state.templates]; this.persist({templates}); this.addToast(this.state.lang==='th'?'บันทึกเทมเพลตแล้ว':'Template saved', this.state.lang==='th'?'นำไปใช้กับทริปหน้าได้เลย':'Reuse it on your next trip','save'); }
+  editTrip(){ const t=this.activeTrip(); if(!t) return; this.setState({screen:'create', createStep:1, form:{destination:t.destination,start:t.start,end:t.end,activities:t.activities||[],fromTpl:null,editId:t.id}}); }
+  openTrip(id){ this.setState({screen:'list', activeTripId:id}); }
+  deleteAll(){ this.persist({trips:[], templates:[], activeTripId:null, screen:'dashboard'}); }
+  useTemplate(id){ this.setState({screen:'create', createStep:1, form:{destination:'',start:'',end:'',activities:[],fromTpl:id,editId:null}}); this.addToast(this.state.lang==='th'?'โหลดเทมเพลตแล้ว':'Template loaded', this.state.lang==='th'?'ใส่ปลายทางและวันเดินทางต่อได้เลย':'Add destination and dates','pkg'); }
+
+  // ---------- auth ----------
+  doLogin(){ const a=this.state.auth; if(!a.email.trim()||!a.password){ this.setState({authError:this.state.lang==='th'?'กรอกอีเมลและรหัสผ่านให้ครบ':'Enter your email and password'}); return; } const user={name:a.name||(a.email.split('@')[0]),email:a.email}; this.persist({user, screen:'dashboard', authError:'', auth:{email:'',password:'',name:''}}); }
+  doRegister(){ const a=this.state.auth; if(!a.name.trim()){ this.setState({authError:this.state.lang==='th'?'ใส่ชื่อที่ใช้แสดง':'Enter a display name'}); return; } if(!a.email.trim()){ this.setState({authError:this.state.lang==='th'?'ใส่อีเมล':'Enter your email'}); return; } if((a.password||'').length<6){ this.setState({authError:this.state.lang==='th'?'รหัสผ่านอย่างน้อย 6 ตัวอักษร':'Password must be at least 6 characters'}); return; } const user={name:a.name,email:a.email}; this.persist({user, screen:'dashboard', authError:'', auth:{email:'',password:'',name:''}}); }
+  doLogout(){ try{ localStorage.removeItem('pw_user'); }catch(e){} this.setState({user:null, screen:'login'}); }
+
+  toggleLang(){ const lang=this.state.lang==='th'?'en':'th'; this.persist({lang}); }
+  testNotify(){ const t=this.state.trips[0]; const dest=t?this.matchDest(t.destination):null; this.addToast(this.state.lang==='th'?'Packwise · เตือนแพ็กของ':'Packwise · Packing reminder', dest?(this.state.lang==='th'?('อีก 1 วันออกเดินทางไป '+(dest.th)+' เหลืออีกหลายรายการที่ยังไม่ได้แพ็ก'):('1 day until '+dest.en+' — a few items still unpacked')):(this.state.lang==='th'?'อย่าลืมเช็กลิสต์ก่อนเดินทาง':'Check your list before you go'),'bell','var(--sun)'); }
+
+  renderVals(){
+    const s=this.state; const L=this.L_ALL[s.lang]; const lang=s.lang;
+    const ic = {
+      logo:this.icon('logo',20), arrow:this.icon('arrow',20), arrowSm:this.icon('arrowSm',16), mail:this.icon('mail',20), lock:this.icon('lock',20),
+      user:this.icon('user',20), globe:this.icon('globe',18), chevL:this.icon('chevL',22), chevR:this.icon('chevR',18), pin:this.icon('pin',22), pinSm:this.icon('pinSm',18),
+      gear:this.icon('gear',22), plus:this.icon('plus',20), plusSm:this.icon('plusSm',18), plusBig:this.icon('plusBig',26), calSm:this.icon('calSm',16), spark:this.icon('spark',22),
+      edit:this.icon('edit',18), save:this.icon('save',18), pkg:this.icon('pkg',20), bell:this.icon('bell',18), bellRing:this.icon('bellRing',18), thermo:this.icon('thermo',18),
+      refresh:this.icon('refresh',18), info:this.icon('info',18), logout:this.icon('logout',18), home:this.icon('home',18), alertSm:this.icon('alertSm',16),
+      emptyBag:this.icon('emptyBag',86), lost:this.icon('lost',64),
+    };
+    const screen=s.screen;
+    const v = {
+      L, lang, ic, themeAttr: (this.props.theme==='sunset'?'sunset':'default'),
+      embedAttr: (this.props.embed?'1':'0'),
+      clock:'9:41',
+      isOnb:screen==='onboarding', isLogin:screen==='login', isReg:screen==='register', isDash:screen==='dashboard',
+      isCreate:screen==='create', isList:screen==='list', isSet:screen==='settings', isErr:screen==='error',
+      showTab: ['dashboard','settings'].includes(screen),
+      // handlers
+      skipOnb:()=>this.go('login'), nextOnb:()=>{ if(s.onbStep<2) this.setState({onbStep:s.onbStep+1}); else this.go('login'); },
+      goRegister:()=>this.go('register'), goLogin:()=>this.go('login'), goDashboard:()=>this.go('dashboard'), goSettings:()=>this.go('settings'),
+      goCreate:()=>this.setState({screen:'create',createStep:1,form:{destination:'',start:'',end:'',activities:[],fromTpl:null,editId:null},createError:''}),
+      onEmail:e=>this.setState(st=>({auth:{...st.auth,email:e.target.value},authError:''})), onPass:e=>this.setState(st=>({auth:{...st.auth,password:e.target.value},authError:''})), onRegName:e=>this.setState(st=>({auth:{...st.auth,name:e.target.value},authError:''})),
+      doLogin:()=>this.doLogin(), doRegister:()=>this.doRegister(), doLogout:()=>this.doLogout(), toggleLang:()=>this.toggleLang(),
+      authError:s.authError,
+      onDest:e=>this.setForm('destination',e.target.value), onStart:e=>this.setForm('start',e.target.value), onEnd:e=>this.setForm('end',e.target.value),
+      createNext:()=>this.createNext(), createBack:()=>this.createBack(), createError:s.createError,
+      saveTemplate:()=>this.saveTemplate(), editTrip:()=>this.editTrip(),
+      toggleNotify:()=>this.persist({notifyOn:!s.notifyOn}), testNotify:()=>this.testNotify(), showEmpty:()=>this.deleteAll(), showError:()=>this.go('error'),
+      loadSample:()=>{ const seed=this.makeSamples(); this.persist({trips:seed.trips,templates:seed.templates}); },
+      setTh:()=>this.persist({lang:'th'}), setEn:()=>this.persist({lang:'en'}), setC:()=>this.persist({units:'c'}), setF:()=>this.persist({units:'f'}),
+    };
+
+    // onboarding content
+    const onb=[ {icon:'pin',badge:'spark',titleTh:'ใส่ปลายทาง แล้วปล่อยที่เหลือให้เรา',titleEn:'Tell us where, we handle the rest',bodyTh:'พิมพ์เมือง วันเดินทาง และกิจกรรม Packwise สร้างเช็กลิสต์ให้อัตโนมัติ',bodyEn:'Enter a city, dates and activities — Packwise builds your list automatically.'},
+      {icon:'cloud',badge:'umbrella',titleTh:'เช็กลิสต์จากข้อมูลอากาศตัวอย่าง',titleEn:'A list that reads sample weather',bodyTh:'ฝนตกเพิ่มร่ม อากาศหนาวเพิ่มเสื้อโค้ท ทุกอย่างอิงจากข้อมูลปลายทางใน Prototype',bodyEn:'Rain adds an umbrella, cold adds a coat, all from the prototype destination data.'},
+      {icon:'save',badge:'check',titleTh:'แพ็กเสร็จ บันทึกเป็นเทมเพลต',titleEn:'Pack once, save as a template',bodyTh:'ติ๊กของขณะแพ็ก เก็บลิสต์ไว้ใช้ซ้ำ และรับเตือนก่อนวันเดินทาง',bodyEn:'Tick items as you pack, reuse your list, and get a reminder before you leave.'} ];
+    const o=onb[s.onbStep]||onb[0];
+    v.onbIcon=this.icon(o.icon,52); v.onbBadge=this.icon(o.badge,20); v.onbTitle=lang==='th'?o.titleTh:o.titleEn; v.onbBody=lang==='th'?o.bodyTh:o.bodyEn;
+    v.onbCta = s.onbStep<2 ? (lang==='th'?'ถัดไป':'Next') : (lang==='th'?'เริ่มใช้งาน':'Get started');
+    v.onbDots = onb.map((_,i)=>({w:i===s.onbStep?'26px':'8px', bg:i===s.onbStep?'#fff':'rgba(255,255,255,.45)'}));
+
+    // user
+    v.userName = s.user ? s.user.name : (lang==='th'?'นักเดินทาง':'Traveler');
+    v.userEmail = s.user ? s.user.email : 'traveler@packwise.app';
+    v.userInitial = (v.userName||'P').trim().charAt(0).toUpperCase();
+    const hr=new Date().getHours(); v.greeting = lang==='th'? (hr<12?'สวัสดีตอนเช้า':hr<18?'สวัสดีตอนบ่าย':'สวัสดีตอนค่ำ') : (hr<12?'Good morning':hr<18?'Good afternoon':'Good evening');
+
+    // dashboard
+    const trips=s.trips||[];
+    v.hasTrips = trips.length>0; v.noTrips = trips.length===0;
+    v.tripCount = trips.length+' '+(lang==='th'?'ทริป':(trips.length===1?'trip':'trips'));
+    const tripProgress=(t)=>{ let tot=0,ch=0; t.groups.forEach(g=>g.items.forEach(it=>{tot++; if(it.checked)ch++;})); return tot?Math.round(ch/tot*100):0; };
+    const sortByDate=[...trips].sort((a,b)=> new Date(a.start)-new Date(b.start));
+    const next = sortByDate[0]||trips[0];
+    if(next){ const w=this.matchDest(next.destination); v.nextDest=lang==='th'?w.th:w.en; v.nextDates=this.fmtDate(next.start,lang)+' – '+this.fmtDate(next.end,lang); v.nextWeatherTxt=this.temp(next.weather.lo)+' / '+this.temp(next.weather.hi)+' · '+this.condLabel(next.weather.cond,lang); v.nextProgress=tripProgress(next); v.nextWeatherIcon=this.icon(this.weatherIconName(next.weather.cond),34); v.openNext=()=>this.openTrip(next.id); }
+    const actIconFor=(t)=>{ const a=(t.activities||[])[0]; const m={beach:'waves',hiking:'mountain',city:'camera',business:'briefcase',camping:'tent',food:'utensils'}; return m[a]||'pin'; };
+    v.tripList = trips.map(t=>{ const w=this.matchDest(t.destination); const p=tripProgress(t); const done=p===100; return { dest:lang==='th'?w.th:w.en, meta:this.fmtDate(t.start,lang)+' – '+this.fmtDate(t.end,lang)+' · '+this.daysBetween(t.start,t.end)+(lang==='th'?' วัน':'d'), progress:p, status: done?(lang==='th'?'พร้อม':'Ready'):(lang==='th'?p+'%':p+'%'), statusBg: done?'var(--ok-soft)':'var(--sky-soft)', statusFg: done?'var(--ok)':'var(--sky-deep)', icon:this.icon(actIconFor(t),24), open:()=>this.openTrip(t.id) }; });
+    v.tplList = (s.templates||[]).map(tp=>({ name: lang==='th'?tp.name:(tp.nameEn||tp.name), meta:(tp.items?tp.items.length:0)+(lang==='th'?' รายการ':' items'), use:()=>this.useTemplate(tp.id) }));
+
+    // create
+    v.form = s.form;
+    v.step1=s.createStep===1; v.step2=s.createStep===2; v.step3=s.createStep===3;
+    v.createStepLabel = (lang==='th'?'ขั้นตอน ':'Step ')+s.createStep+'/3 · '+ (s.createStep===1?(lang==='th'?'รายละเอียดทริป':'Trip details'): s.createStep===2?(lang==='th'?'กิจกรรม':'Activities'):(lang==='th'?'ตรวจสอบ':'Review'));
+    v.stepDots=[1,2,3].map(i=>({bg: i<=s.createStep?'var(--sky)':'var(--line)'}));
+    v.destSuggest=['เชียงใหม่','ภูเก็ต','โตเกียว','กรุงเทพฯ','ปาย','เกาะสมุย','โอซาก้า'];
+    v.destChips=['เชียงใหม่','ภูเก็ต','โตเกียว','ปาย'].map(d=>({label: lang==='th'?d:this.matchDest(d).en, pick:()=>this.setForm('destination',d)}));
+    const dys=this.daysBetween(s.form.start,s.form.end);
+    v.daysLabel = dys>0 ? (lang==='th'? ('รวม '+dys+' วัน '+(dys-1>0?(dys-1)+' คืน':'')) : (dys+' day'+(dys>1?'s':'')+(dys-1>0?' / '+(dys-1)+' night'+(dys-1>1?'s':''):''))) : '';
+    v.daysShort = dys>0 ? (dys+(lang==='th'?' วัน':'d')) : '';
+    const aset=new Set(s.form.activities);
+    v.actList=this.ACTS.map(a=>{ const on=aset.has(a.id); return { label:lang==='th'?a.th:a.en, icon:this.icon(a.icon,24), toggle:()=>this.toggleAct(a.id), bd:on?'var(--sky)':'var(--line)', bg:on?'var(--sky-soft)':'var(--card)', fg:on?'var(--sky-deep)':'var(--muted)', txt:on?'var(--sky-deep)':'var(--ink)' }; });
+    // review
+    if(s.form.destination){ const w=this.matchDest(s.form.destination); v.reviewWeatherIcon=this.icon(this.weatherIconName(w.cond),24); v.reviewWeatherTxt=this.temp(w.lo)+' – '+this.temp(w.hi)+' · '+this.condLabel(w.cond,lang)+(w.rain>=25?(' · '+(lang==='th'?'โอกาสฝน ':'rain ')+w.rain+'%'):''); v.reviewWeatherSrc=(lang==='th'?'พยากรณ์อากาศ · อัปเดต ':'Forecast · updated ')+new Date().toLocaleDateString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short'})+' '+new Date().toLocaleTimeString(lang==='th'?'th-TH':'en-GB',{hour:'2-digit',minute:'2-digit'}); 
+      const tmpGroups=this.generate(s.form,w, s.form.fromTpl?this.state.templates.find(t=>t.id===s.form.fromTpl):null); const cnt=this.countItems(tmpGroups); const ga=tmpGroups.length;
+      v.reviewPreview = lang==='th'? ('เตรียมไว้ให้แล้ว '+cnt+' รายการใน '+ga+' หมวด ปรับเพิ่ม–ลดได้ในขั้นตอนถัดไป'): ('Ready: '+cnt+' items across '+ga+' groups. You can adjust everything next.');
+    }
+    v.createCta = s.createStep<3 ? (lang==='th'?'ถัดไป':'Next') : (s.form.editId?(lang==='th'?'อัปเดตเช็กลิสต์':'Update checklist'):(lang==='th'?'สร้างเช็กลิสต์':'Build checklist'));
+    v.createCtaIcon = s.createStep<3 ? this.icon('arrowSm',18) : this.icon('spark',18);
+
+    // checklist
+    const t=this.activeTrip();
+    if(t){ const w=this.matchDest(t.destination); v.listDest=lang==='th'?w.th:w.en; v.listDates=this.fmtDate(t.start,lang)+' – '+this.fmtDate(t.end,lang)+' · '+this.daysBetween(t.start,t.end)+(lang==='th'?' วัน':'d');
+      v.listWeatherIcon=this.icon(this.weatherIconName(t.weather.cond),28); v.listWeatherTxt=this.temp(t.weather.lo)+' – '+this.temp(t.weather.hi)+' · '+this.condLabel(t.weather.cond,lang)+(t.weather.rain>=25?(' · '+(lang==='th'?'ฝน ':'rain ')+t.weather.rain+'%'):'');
+      const pulled=new Date(t.pulledAt||t.createdAt); v.listWeatherSrc=(lang==='th'?'ข้อมูลอากาศตัวอย่าง · สร้างเมื่อ ':'Sample forecast data · generated ')+pulled.toLocaleDateString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short'})+' '+pulled.toLocaleTimeString(lang==='th'?'th-TH':'en-GB',{hour:'2-digit',minute:'2-digit'});
+      let tot=0,ch=0; t.groups.forEach(g=>g.items.forEach(it=>{tot++;if(it.checked)ch++;})); const p=tot?Math.round(ch/tot*100):0; v.listProgress=p;
+      v.progressLabel = p===100? L.progressDone : L.progressGo; v.progressIcon=this.icon(p===100?'check':'pkg',18,p===100?'var(--ok)':'var(--sky-deep)');
+      v.progressSub = lang==='th'? (ch+' จาก '+tot+' รายการ'+(p<100?' · เหลืออีก '+(tot-ch):'')) : (ch+' of '+tot+' items'+(p<100?' · '+(tot-ch)+' to go':''));
+      v.groupList = t.groups.map(g=>{ const box=this.ICONBOX[g.key]||this.ICONBOX.custom; const cnt=g.items.length; const dn=g.items.filter(i=>i.checked).length; return {
+        name: lang==='th'?g.nameTh:g.nameEn, count: dn+'/'+cnt, icon:this.icon(box[2],18), iconBg:box[0], iconFg:box[1],
+        draft: s.drafts[g.id]||'', onDraft:(e=>this.setDraft(g.id,e.target.value)), add:()=>this.addCustom(g.id),
+        items: g.items.map(it=>({ name: lang==='th'?it.th:it.en, qty:it.qty, qtyShow: it.qty?true:'', checked:it.checked, toggle:()=>this.toggleItem(g.id,it.id),
+          check: it.checked?this.icon('check',15):'', boxBd: it.checked?'var(--ok)':'var(--faint)', boxBg: it.checked?'var(--ok)':'transparent',
+          txtColor: it.checked?'var(--faint)':'var(--ink)', deco: it.checked?'line-through':'none',
+          why: (lang==='th'?it.whyTh:it.whyEn)||'', whyIcon: (lang==='th'?it.whyTh:it.whyEn)? this.icon((g.key==='weather'?'umbrella':g.key==='activity'?'spark':'info'),11):'', whyBg:'var(--sun-soft)', whyFg:'var(--sun)' })) }; });
+    }
+
+    // settings toggles
+    const on=s.notifyOn; v.notifyTrack=on?'var(--ok)':'var(--line)'; v.notifyKnob=on?'24px':'3px';
+    v.notifySub = lang==='th'? (on?'เตือนล่วงหน้า 1 วันก่อนเดินทาง':'ปิดอยู่'):(on?'Remind me 1 day before each trip':'Turned off');
+    v.thBg=lang==='th'?'var(--sky)':'transparent'; v.thFg=lang==='th'?'#fff':'var(--muted)'; v.enBg=lang==='en'?'var(--sky)':'transparent'; v.enFg=lang==='en'?'#fff':'var(--muted)';
+    v.cBg=s.units==='c'?'var(--sky)':'transparent'; v.cFg=s.units==='c'?'#fff':'var(--muted)'; v.fBg=s.units==='f'?'var(--sky)':'transparent'; v.fFg=s.units==='f'?'#fff':'var(--muted)';
+
+    // tab bar
+    v.tabHomeColor=screen==='dashboard'?'var(--sky-deep)':'var(--faint)'; v.tabSetColor=screen==='settings'?'var(--sky-deep)':'var(--faint)';
+    v.tabHomeIcon=this.icon(screen==='dashboard'?'homeFill':'home',23); v.tabSetIcon=this.icon('gear',23);
+
+    // toasts
+    v.toasts = s.toasts.map(tt=>({ title:tt.title, body:tt.body, icon:this.icon(tt.iconName||'check',18), iconBg:tt.bg }));
+    return v;
+  }
+}
+</script>
+</body>
+</html>
