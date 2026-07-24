@@ -25,11 +25,11 @@ Prototype นี้ยังไม่ได้เชื่อมต่อ weathe
 
 ## Screenshots
 
-![Packwise design overview](screenshots/packwise-design-overview.png)
+![Packwise design overview](screenshots/packwise-design-overview-th.png)
 
 | หน้าจอแอป | ดีไซน์อีกทิศทาง |
 | --- | --- |
-| ![Packwise onboarding](screenshots/packwise-onboarding.png) | ![Packwise sunset overview](screenshots/packwise-design-overview-sunset.png) |
+| ![Packwise onboarding](screenshots/packwise-onboarding-th.png) | ![Packwise sunset overview](screenshots/packwise-design-overview-sunset-th.png) |
 
 ## ไฟล์ในโปรเจกต์
 
